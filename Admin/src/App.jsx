@@ -8,6 +8,7 @@ import Login from './pages/Login.jsx';
 import Appointments from './pages/Appointments.jsx';
 import Schedule from './pages/Schedule.jsx';
 import Services from './pages/Services.jsx';
+import ResponsesPage from "./survey-management/ResponsesPage.jsx";
 
 function RequireAuth({ roles, children }) {
   const { admin, checking } = useAuth();
@@ -75,6 +76,11 @@ export default function App() {
         <Route path="/schedule" element={<Schedule />} />
 
         <Route
+          path="/survey-responses"
+          element={<ResponsesPage />}
+        />
+
+        <Route
           path="/services"
           element={
             <RequireAuth roles={['Admin']}>
@@ -91,3 +97,19 @@ export default function App() {
     </Routes>
   );
 }
+
+export default function App() {
+  return (
+    <div className="site">
+      <header className="navbar">
+        <div className="navbar-inner">
+          <div className="brand"><strong>Visit Balayan</strong><small>TOURISM OFFICE</small></div>
+          <strong>Survey Response Management</strong>
+        </div>
+      </header>
+      <ResponsesPage />
+      <footer className="footer"><div className="container">Visit Balayan Tourism Office</div></footer>
+    </div>
+  );
+}
+

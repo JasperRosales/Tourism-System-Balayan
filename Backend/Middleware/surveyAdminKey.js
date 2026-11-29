@@ -1,7 +1,6 @@
 import crypto from 'crypto';
 
 // Only authorized personnel may manage survey responses (2.2.2).
-// Set ADMIN_KEY in Backend/.env; the Survey > Responses page sends it in the "x-admin-key" header.
 export const requireAdminKey = (req, res, next) => {
   const expected = process.env.ADMIN_KEY;
   const given = req.get('x-admin-key') || '';

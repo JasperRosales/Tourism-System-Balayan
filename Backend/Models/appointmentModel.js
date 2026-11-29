@@ -1,8 +1,12 @@
 // Models: SQL queries lang. Walang business rules dito.
 import { pool } from '../Config/db.js';
 
+// [Breakdown 1.1.2] Implement appointment availability checking
+// Backend: statuses that occupy a slot; capacity counts only these
 const ACTIVE = "('Pending','Confirmed','Rescheduled')"; // statuses na umookupa ng slot
 
+// [Breakdown 1.1.1] Implement appointment request submission
+// Backend: services shown in the booking form
 export const getActiveServices = async () =>
   (await pool.query('SELECT id, name FROM services WHERE active=1 ORDER BY id'))[0];
 
@@ -12,9 +16,13 @@ export const findService = async (id, db = pool) =>
 export const lockService = async (conn, id) =>
   (await conn.query('SELECT * FROM services WHERE id=? AND active=1 FOR UPDATE', [id]))[0][0];
 
+// [Breakdown 1.1.2] Implement appointment availability checking
+// Backend: blocked dates for a service
 export const blockedDates = async (serviceId, db = pool) =>
   (await db.query('SELECT date FROM blocked_dates WHERE service_id=?', [serviceId]))[0].map((r) => r.date);
 
+// [Breakdown 1.1.2] Implement appointment availability checking
+// Backend: booked counts per slot for a month (calendar)
 export const usedByMonth = async (serviceId, month) =>
   (await pool.query(
     `SELECT date, time, COUNT(*) c FROM appointments
@@ -22,6 +30,8 @@ export const usedByMonth = async (serviceId, month) =>
     [serviceId, `${month}-%`]
   ))[0];
 
+// [Breakdown 1.1.2] Implement appointment availability checking
+// Backend: booked counts per slot for one day
 export const usedByDate = async (serviceId, date) =>
   (await pool.query(
     `SELECT time, COUNT(*) c FROM appointments
@@ -29,12 +39,16 @@ export const usedByDate = async (serviceId, date) =>
     [serviceId, date]
   ))[0];
 
+// [Breakdown 1.1.2] Implement appointment availability checking
+// Backend: capacity check used inside the booking transaction
 export const countSlot = async (conn, serviceId, date, time) =>
   (await conn.query(
     `SELECT COUNT(*) c FROM appointments WHERE service_id=? AND date=? AND time=? AND status IN ${ACTIVE}`,
     [serviceId, date, time]
   ))[0][0].c;
 
+// [Breakdown 1.1.1] Implement appointment request submission
+// Backend: save a new request (status defaults to Pending)
 export const insertAppointment = async (conn, a) =>
   (await conn.query(
     `INSERT INTO appointments (visitor_type, service_id, date, time, purpose, full_name, email, mobile)
@@ -42,6 +56,8 @@ export const insertAppointment = async (conn, a) =>
     [a.visitorType, a.serviceId, a.date, a.time, a.purpose, a.fullName, a.email, a.mobile]
   ))[0].insertId;
 
+// [Breakdown 1.1.1] Implement appointment request submission
+// Backend: store the generated reference number
 export const setReference = (conn, id, reference) =>
   conn.query('UPDATE appointments SET reference=? WHERE id=?', [reference, id]);
 
@@ -91,6 +107,10 @@ export async function withTransaction(fn) {
 }
 
 // ---- ADMIN: appointment management ----
+// [Breakdown 1.2.2] Implement appointment review, approval, and confirmation
+// Backend: personnel list with status/date filters
+// [Breakdown 1.2.3] Implement appointment schedule monitoring
+// Backend: source data for the schedule views
 export const listAppointments = async (filters = {}) => {
   let sql = `
     SELECT

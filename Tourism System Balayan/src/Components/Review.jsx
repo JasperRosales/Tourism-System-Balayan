@@ -2,10 +2,15 @@ import { useState } from 'react';
 import { createAppointment } from '../api.js';
 import { fmtTime, addHour, longDate } from '../utils.js';
 
+// [Breakdown 1.1.1] Implement appointment request submission
+// Frontend: review step before submitting; shows server-side errors when a request cannot be accepted
+// TODO [Breakdown 1.1.2]: the end time is computed with addHour (assumes 1-hour slots); use the service slot_minutes once the API exposes it.
 export default function Review({ form, onEdit, onDone }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
+  // [Breakdown 1.1.1] Implement appointment request submission
+  // Frontend: send the request (createAppointment) and handle errors
   const submit = async () => {
     setBusy(true); setError('');
     try {

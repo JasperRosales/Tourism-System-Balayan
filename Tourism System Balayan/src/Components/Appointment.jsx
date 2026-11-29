@@ -3,6 +3,8 @@ import Calendar from './Calendar.jsx';
 import { getServices, getAvailability, getSlots } from '../api.js';
 import { fmtTime, longDate, shortDate, monthKey } from '../utils.js';
 
+// [Breakdown 1.1.1] Implement appointment request submission
+// Frontend: visitor type options
 const TYPES = [
   ['Citizen', 'For personal and public services.'],
   ['Student', 'For education-related visits.'],
@@ -10,6 +12,12 @@ const TYPES = [
   ['Business', 'For business-related services.'],
 ];
 
+// [Breakdown 1.1.1] Implement appointment request submission
+// Frontend: "Book an Appointment" form: visitor type, service, date/time, purpose, contact details, input validation and inline error messages
+// [Breakdown 1.1.2] Implement appointment availability checking
+// Frontend: shows available/unavailable dates and times and refreshes them when the service or date changes
+// TODO [Breakdown 1.1.2]: the hint text "Each slot is 1 hour... Mon-Fri 8:00 AM-5:00 PM, lunch 12:00 PM" is hard-coded; read slot length and hours from the selected service instead (GET /services currently returns only id and name).
+// TODO [Breakdown 1.1.2]: show an explicit "no times available" message when a selected date has zero open slots.
 export default function AppointmentForm({ form, setForm, onNext }) {
   const [services, setServices] = useState([]);
   const [month, setMonth] = useState(() => monthKey(new Date(form.date ? form.date + 'T00:00' : Date.now())));
@@ -21,6 +29,8 @@ export default function AppointmentForm({ form, setForm, onNext }) {
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
 
   useEffect(() => {
+    // [Breakdown 1.1.1] Implement appointment request submission
+    // Frontend: fetch services; shows an error if the server cannot be reached
     getServices()
       .then((list) => {
         setServices(list);
@@ -31,11 +41,15 @@ export default function AppointmentForm({ form, setForm, onNext }) {
 
   useEffect(() => {
     if (!form.serviceId) return;
+    // [Breakdown 1.1.2] Implement appointment availability checking
+    // Frontend: reload calendar when the service or month changes
     getAvailability(form.serviceId, month).then((r) => setDays(r.days)).catch(() => setDays({}));
   }, [form.serviceId, month]);
 
   useEffect(() => {
     if (!form.serviceId || !form.date) return setSlots([]);
+    // [Breakdown 1.1.2] Implement appointment availability checking
+    // Frontend: reload time slots when the service or date changes
     getSlots(form.serviceId, form.date).then((r) => setSlots(r.slots)).catch(() => setSlots([]));
   }, [form.serviceId, form.date]);
 
@@ -44,6 +58,8 @@ export default function AppointmentForm({ form, setForm, onNext }) {
     set({ serviceId: e.target.value, serviceName: s?.name || '', date: '', time: '' });
   };
 
+  // [Breakdown 1.1.1] Implement appointment request submission
+  // Frontend: client-side validation (required fields, 09XXXXXXXXX mobile, email format) before moving to review; the server validates again
   const submit = () => {
     const err = {};
     if (!form.serviceId) err.serviceId = 'Select a service.';
@@ -51,8 +67,6 @@ export default function AppointmentForm({ form, setForm, onNext }) {
     if (form.date && !form.time) err.time = 'Choose a time.';
     if (!form.purpose.trim()) err.purpose = 'Tell us what you need help with.';
     if (!form.fullName.trim()) err.fullName = 'Enter your full name.';
-    if (!/^(09|\+639)\d{9}$/.test(form.mobile.replace(/[\s-]/g, ''))) err.mobile = 'Enter a valid mobile number, e.g. 0917 123 4567.';
-    if (form.email && !/^\S+@\S+\.\S+$/.test(form.email)) err.email = 'Enter a valid email address.';
    const mobile = form.mobile.replace(/[\s-]/g, '');
    if (!/^09\d{9}$/.test(mobile)) {
   err.mobile = 'Contact number must start with 09 and contain exactly 11 digits.';

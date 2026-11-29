@@ -2,7 +2,7 @@ import 'dotenv/config';
 import mysql from 'mysql2/promise';
 
 const DB = process.env.DB_NAME || 'visit_balayan';
-const STATUSES = ['Pending', 'Confirmed', 'Rescheduled', 'Declined', 'Cancelled', 'Completed'];
+const STATUSES = ['Pending', 'Confirmed', 'Rescheduled', 'Declined', 'Cancelled', 'Completed', 'No-show'];
 const VISITOR_TYPES = ['Citizen', 'Student', 'Government', 'Business'];
 const TABLES = ['services', 'blocked_dates', 'appointments', 'appointment_history', 'admins', 'survey_responses'];
 const importFrom = (process.argv.find((a) => a.startsWith('--import-from=')) || '').split('=')[1];

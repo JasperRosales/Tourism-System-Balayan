@@ -1,3 +1,4 @@
+// Business rules for the public booking flow (1.1.x) and personnel status changes (1.2.2, 1.2.3).
 // Services: business rules (slots, capacity, validation)
 import * as M from '../Models/appointmentModel.js';
 
@@ -5,6 +6,8 @@ export class HttpError extends Error {
   constructor(status, message, errors) { super(message); this.status = status; this.errors = errors; }
 }
 
+// [Breakdown 1.1.3] Implement appointment status tracking, rescheduling, and cancellation
+// Backend: rule: clients may reschedule/cancel only until this many hours before the appointment (env CHANGE_CUTOFF_HOURS, default 24)
 export const CHANGE_CUTOFF_HOURS = Number(process.env.CHANGE_CUTOFF_HOURS) || 24; // hanggang kailan pwede magbago
 const CHANGEABLE = ['Pending', 'Confirmed', 'Rescheduled'];
 export const CANCEL_REASONS = ['Schedule conflict', 'No longer needed', 'Booked by mistake', 'Other'];
@@ -15,6 +18,8 @@ const fmt = (m) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}:00`;
 const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 const dow = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).getDay(); };
 
+// [Breakdown 1.1.2] Implement appointment availability checking
+// Backend: builds the slot list from open/close time, slot duration and break
 function genSlots(s) {
   const out = [];
   for (let m = toMin(s.open_time); m + s.slot_minutes <= toMin(s.close_time); m += s.slot_minutes) {
@@ -27,6 +32,8 @@ function genSlots(s) {
 // Lumipas na ba ang slot na ito? (local time ng server)
 const isPast = (date, time) => new Date(`${date}T${time}`) <= new Date();
 
+// [Breakdown 1.1.2] Implement appointment availability checking
+// Backend: closed = past date, non-operating weekday, or blocked date
 const isClosed = (s, date, blocked) =>
   date < todayStr() || !s.operating_days.split(',').includes(String(dow(date))) || blocked.has(date);
 
@@ -36,8 +43,12 @@ async function requireService(id, db) {
   return s;
 }
 
+// [Breakdown 1.1.1] Implement appointment request submission
+// Backend: active services for the booking form
 export const listServices = () => M.getActiveServices();
 
+// [Breakdown 1.1.2] Implement appointment availability checking
+// Backend: month view: marks each day available / full / closed using capacity and blocked dates
 export async function getAvailability(serviceId, month) {
   if (!/^\d{4}-\d{2}$/.test(month || '')) throw new HttpError(400, 'Invalid month');
   const s = await requireService(serviceId);
@@ -56,6 +67,8 @@ export async function getAvailability(serviceId, month) {
   return { days };
 }
 
+// [Breakdown 1.1.2] Implement appointment availability checking
+// Backend: day view: returns only valid, non-past slots with remaining capacity
 export async function getSlots(serviceId, date) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) throw new HttpError(400, 'Invalid date');
   const s = await requireService(serviceId);
@@ -70,6 +83,8 @@ export async function getSlots(serviceId, date) {
 }
 
 
+// [Breakdown 1.1.1] Implement appointment request submission
+// Backend: validates name, 09XXXXXXXXX mobile, optional email, service, date, time, purpose and visitor type
 function validate(b) {
   const e = {};
   const phone = String(b.mobile || '').replace(/[\s-]/g, '');
@@ -117,6 +132,9 @@ function validate(b) {
 }
 
 
+// [Breakdown 1.1.1] Implement appointment request submission
+// Backend: saves the request as Pending, enforces capacity inside a transaction (row lock), generates TOB-YYYY-NNNN reference and first history entry
+// TODO [Breakdown 1.1.1]: no SMS/email is sent after submission even though the confirmation page says one will be sent; add a notification service.
 export async function createAppointment(body) {
   const phone = validate(body);
   const time = body.time.length === 5 ? `${body.time}:00` : body.time;
@@ -148,6 +166,8 @@ export async function createAppointment(body) {
 
 // ================= 1.1.3 Tracking, rescheduling, cancellation =================
 
+// [Breakdown 1.1.3] Implement appointment status tracking, rescheduling, and cancellation
+// Backend: validates the TOB-YYYY-NNNN reference format
 function parseReference(ref) {
   const r = String(ref || '').trim().toUpperCase();
   if (!/^TOB-\d{4}-\d{4,}$/.test(r)) throw new HttpError(400, 'Enter a valid reference number, e.g. TOB-2026-0142.');
@@ -155,6 +175,8 @@ function parseReference(ref) {
 }
 
 // Kung bakit hindi na pwedeng baguhin (null = pwede pa)
+// [Breakdown 1.1.3] Implement appointment status tracking, rescheduling, and cancellation
+// Backend: rules for when a client may still reschedule/cancel (status + cutoff hours)
 function changeBlocker(a, now = new Date()) {
   if (!CHANGEABLE.includes(a.status))
     return `This appointment is already ${a.status.toLowerCase()} and can no longer be changed.`;
@@ -164,6 +186,8 @@ function changeBlocker(a, now = new Date()) {
   return null;
 }
 
+// [Breakdown 1.1.3] Implement appointment status tracking, rescheduling, and cancellation
+// Backend: builds the tracking response: current status, office remarks and full status history
 async function loadView(a) {
   const history = await M.getHistory(a.id);
   const blocker = changeBlocker(a);
@@ -188,6 +212,8 @@ async function loadView(a) {
   };
 }
 
+// [Breakdown 1.1.3] Implement appointment status tracking, rescheduling, and cancellation
+// Backend: retrieve an appointment by reference number
 export async function getAppointment(reference) {
   const a = await M.findByReference(parseReference(reference));
   if (!a) throw new HttpError(404, "We couldn't find an appointment with that reference number.");
@@ -195,6 +221,9 @@ export async function getAppointment(reference) {
 }
 
 
+// [Breakdown 1.1.3] Implement appointment status tracking, rescheduling, and cancellation
+// Backend: client reschedule: re-checks availability/capacity, sets status Rescheduled, logs history
+// TODO [Breakdown 1.1.3]: a rescheduled appointment gets status "Rescheduled" and the personnel cannot confirm it again (see confirmAppointment), so it drops out of the Pending queue and the Confirmed-only schedule. Decide the intended flow with the client.
 export async function rescheduleAppointment(reference, body) {
   const ref = parseReference(reference);
   const e = {};
@@ -271,6 +300,8 @@ if (!timeMatch) {
 }
 
 
+// [Breakdown 1.1.3] Implement appointment status tracking, rescheduling, and cancellation
+// Backend: client cancel: requires a reason, frees the slot, logs history
 export async function cancelAppointment(reference, body) {
   const ref = parseReference(reference);
   if (!CANCEL_REASONS.includes(body.reason))
@@ -296,6 +327,10 @@ export async function cancelAppointment(reference, body) {
 
 // ================= ADMIN: CONFIRM AND DECLINE =================
 
+// [Breakdown 1.2.2] Implement appointment review, approval, and confirmation
+// Backend: Pending -> Confirmed with history entry
+// TODO [Breakdown 1.2.2]: only Pending can be confirmed; Rescheduled appointments cannot be re-confirmed.
+// TODO [Breakdown 1.2.2]: history.actor is the fixed text "Tourism Office"; store the personnel id/name and prepare confirmation details (date, time, service) for the client.
 export async function confirmAppointment(reference) {
   const ref = parseReference(reference);
 
@@ -331,6 +366,8 @@ export async function confirmAppointment(reference) {
   };
 }
 
+// [Breakdown 1.2.2] Implement appointment review, approval, and confirmation
+// Backend: Pending -> Declined; remarks are required and shown to the client
 export async function declineAppointment(reference, body = {}) {
   const ref = parseReference(reference);
   const remarks = String(body.remarks || '').trim().slice(0, 500);
@@ -372,3 +409,56 @@ export async function declineAppointment(reference, body = {}) {
     message: 'Appointment declined successfully.',
   };
 }
+
+// ================= ADMIN: APPOINTMENT OUTCOME =================
+
+// [Breakdown 1.2.3] Implement appointment schedule monitoring
+// Backend: Confirmed -> Completed or No-show, with history entry
+// TODO [Breakdown 1.2.3]: "No-show" is not in the appointments.status / appointment_history.status ENUM in schema.sql, so saving it will fail on MySQL. Run: ALTER TABLE appointments MODIFY status ENUM('Pending','Confirmed','Rescheduled','Declined','Cancelled','Completed','No-show') NOT NULL DEFAULT 'Pending'; (same for appointment_history).
+export async function updateAppointmentOutcome(reference, outcome) {
+  const ref = parseReference(reference);
+
+  const allowedOutcomes = ['Completed', 'No-show'];
+
+  if (!allowedOutcomes.includes(outcome)) {
+    throw new HttpError(400, 'Invalid appointment outcome.');
+  }
+
+  await M.withTransaction(async (conn) => {
+    const a = await M.lockByReference(conn, ref);
+
+    if (!a) {
+      throw new HttpError(404, 'Appointment not found.');
+    }
+
+    if (a.status !== 'Confirmed') {
+      throw new HttpError(
+        409,
+        `Only Confirmed appointments can be marked as an outcome. Current status: ${a.status}.`
+      );
+    }
+
+    await M.updateStatus(conn, a.id, outcome);
+
+    await M.addHistory(conn, {
+      appointmentId: a.id,
+      status: outcome,
+      title: outcome === 'Completed'
+        ? 'Appointment completed'
+        : 'Appointment marked as no-show',
+      remarks: outcome === 'Completed'
+        ? 'Appointment marked as completed by the Tourism Office.'
+        : 'Visitor did not attend the scheduled appointment.',
+      actor: 'Tourism Office',
+    });
+  });
+
+  return {
+    reference: ref,
+    status: outcome,
+    message: outcome === 'Completed'
+      ? 'Appointment marked as completed successfully.'
+      : 'Appointment marked as no-show successfully.',
+  };
+}
+

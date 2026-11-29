@@ -186,16 +186,16 @@ export default function App() {
 
       {/* SURVEY */}
       {view === 'survey' && (
-        <main>
+        <div className="csm-page">
           <SurveyForm onBack={goHome} />
-        </main>
+        </div>
       )}
 
       {/* SURVEY RESPONSES */}
       {view === 'responses' && (
-        <main>
+        <div className="csm-page">
           <ResponsesPage />
-        </main>
+        </div>
       )}
 
       {/* TRACK APPOINTMENT */}

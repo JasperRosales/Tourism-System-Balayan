@@ -94,7 +94,8 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ message: 'Internal server error.', error: 'Internal server error.' });
 });
 
-app.listen(port, async () => {
+// On Vercel the platform runs the app itself (serverless), so we only export it.
+if (!process.env.VERCEL) app.listen(port, async () => {
   console.log(`Listening on port ${port}`);
   try {
     const { missingTables, activeAdminAccounts } = await checkDatabase();
@@ -105,3 +106,5 @@ app.listen(port, async () => {
     console.error(`[WARNING] ${describeDbError(e)?.message || e.message}`);
   }
 });
+
+export default app;

@@ -14,3 +14,11 @@ export const getAppointmentSummary = async (req, res) => {
     fail(res, e);
   }
 };
+
+export const getAppointmentTrends = async (req, res) => {
+  try {
+    res.json(await S.getAppointmentTrends(req.query.from, req.query.to));
+  } catch (e) {
+    fail(res, e);
+  }
+};

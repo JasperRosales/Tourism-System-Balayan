@@ -3,6 +3,9 @@ import { getAppointment } from '../api.js';
 import Pill from './Pill.jsx';
 import { fmtTime, shortDate, fmtStamp } from '../utils.js';
 
+// [Breakdown 1.1.3] Implement appointment status tracking, rescheduling, and cancellation
+// Frontend: status legend
+// TODO [Breakdown 1.1.3]: add "No-show" (set by personnel in 1.2.3) to this legend and the Pill styles.
 const STATUS_HELP = [
   ['Pending', 'Waiting for the office to review.'],
   ['Confirmed', 'Your slot is reserved.'],
@@ -12,12 +15,16 @@ const STATUS_HELP = [
   ['Completed', 'Your visit is done.'],
 ];
 
+// [Breakdown 1.1.3] Implement appointment status tracking, rescheduling, and cancellation
+// Frontend: page where clients enter a reference number to view details, status, office remarks and history; Reschedule/Cancel buttons are enabled only when the backend says canChange
 export default function Track({ initialRef, flash, onChange }) {
   const [input, setInput] = useState(initialRef || '');
   const [appt, setAppt] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
+  // [Breakdown 1.1.3] Implement appointment status tracking, rescheduling, and cancellation
+  // Frontend: look up the appointment and show errors for invalid or unknown reference numbers
   const find = async (ref) => {
     if (!ref.trim()) { setAppt(null); return setError('Enter your reference number.'); }
     setLoading(true); setError('');

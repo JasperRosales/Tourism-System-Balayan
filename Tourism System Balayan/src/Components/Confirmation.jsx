@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { fmtTime, shortDate } from '../utils.js';
 
+// [Breakdown 1.1.1] Implement appointment request submission
+// Frontend: confirmation screen showing the reference number (copy button) and request summary
+// TODO [Breakdown 1.1.1]: the text says a confirmation will be sent by SMS/email, but no notification is implemented in the backend yet.
 export default function Confirmation({ form, result, onNew, onTrack }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {

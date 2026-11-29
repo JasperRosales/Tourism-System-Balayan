@@ -2,6 +2,8 @@ import { pad, monthLabel } from '../utils.js';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
+// [Breakdown 1.1.2] Implement appointment availability checking
+// Frontend: month calendar showing available, fully booked and closed/holiday dates (also reused by 1.1.3 reschedule)
 export default function Calendar({ month, setMonth, days, value, onPick }) {
   const [y, m] = month.split('-').map(Number);
   const lead = new Date(y, m - 1, 1).getDay();

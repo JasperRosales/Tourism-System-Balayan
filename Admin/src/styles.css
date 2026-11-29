@@ -1742,3 +1742,171 @@ a { color: var(--red); font-weight: 600; text-decoration: none; }
     padding: 13px;
   }
 }
+
+
+/* 2.2.2 SURVEY RESPONSE MANAGEMENT */
+
+.container {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.hero {
+  background: #e7eef8;
+  padding: 24px;
+  margin-bottom: 24px;
+  border-radius: 12px;
+}
+
+.hero h1 {
+  margin: 8px 0;
+  font-size: 28px;
+}
+
+.hero-text {
+  color: var(--muted);
+}
+
+.eyebrow {
+  color: var(--red);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+  background: white;
+}
+
+.label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.submit-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.btn-primary {
+  background: var(--red);
+  color: white;
+}
+
+.btn-light {
+  background: white;
+  color: var(--navy);
+  border: 1px solid var(--line);
+}
+
+.btn-sm {
+  padding: 7px 12px;
+  font-size: 12px;
+}
+
+.push-right {
+  margin-left: auto;
+}
+
+.btn:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 14px;
+}
+
+.ratings {
+  width: 100%;
+  min-width: 650px;
+  border-collapse: collapse;
+}
+
+.ratings th,
+.ratings td {
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.ratings th {
+  background: #e7eef8;
+}
+
+.list-table td {
+  font-size: 13px;
+}
+
+.state-box {
+  margin-top: 12px;
+  padding: 24px;
+  text-align: center;
+  color: var(--muted);
+  background: var(--bg);
+  border-radius: 8px;
+}
+
+.state-error {
+  color: #b42318;
+  background: #fef3f2;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.detail-grid dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.detail-grid dd {
+  margin: 4px 0;
+  font-weight: 600;
+}
+
+.detail-label {
+  margin-top: 20px;
+}
+
+.gate {
+  max-width: 500px;
+  margin: 40px auto;
+}
+
+@media (max-width: 760px) {
+  .filters,
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .push-right {
+    margin-left: 0;
+  }
+
+  .submit-row {
+    align-items: stretch;
+  }
+}

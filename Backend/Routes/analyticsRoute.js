@@ -11,6 +11,7 @@ router.get(
   C.getAppointmentSummary
 );
 
+
 router.get(
   '/appointment-trends',
   requireAuth,

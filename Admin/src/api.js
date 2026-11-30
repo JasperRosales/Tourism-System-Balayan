@@ -110,3 +110,14 @@ export const createBlockedDate = (data) =>
 
 export const deleteBlockedDate = (id) =>
   request(`/admin/blocked-dates/${id}`, { method: 'DELETE' });
+
+export const getAppointmentSummary = (date) =>
+  request(`/admin/analytics/appointment-summary${date ? `?date=${encodeURIComponent(date)}` : ''}`);
+
+export const getAppointmentTrends = (from, to) => {
+  const params = new URLSearchParams();
+  if (from) params.set('from', from);
+  if (to) params.set('to', to);
+  const query = params.toString();
+  return request(`/admin/analytics/appointment-trends${query ? `?${query}` : ''}`);
+};

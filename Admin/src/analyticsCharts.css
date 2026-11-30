@@ -1,0 +1,47 @@
+/* 3.1.2 charts. Gumagamit ng variables ng styles.css at ng analytics.css (3.1.1) */
+.trends-section { margin-top: 44px; padding-top: 28px; border-top: 1px solid var(--line); }
+.trends-heading h2 { margin: 0 0 4px; font-size: 24px; color: var(--navy); }
+
+.trends-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.trends-presets { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+.trends-presets button { border: 0; background: transparent; padding: 9px 14px; border-radius: 7px; font: inherit; font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; }
+.trends-presets button.active { background: var(--navy); color: #fff; }
+.trends-custom { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.trends-custom input { height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: 14px; color: var(--text); background: #fff; }
+
+.trends-highlights { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 18px; }
+.trends-highlights .analytics-card span { color: var(--muted); font-size: 13px; }
+.analytics-card strong.trends-text { font-size: 20px; line-height: 1.25; }
+
+.chart-card { margin-bottom: 18px; }
+.chart-card h3 { margin: 0 0 12px; font-size: 17px; color: var(--navy); }
+.chart-grid-2 { display: grid; grid-template-columns: 1fr; gap: 0; }
+
+.chart-svg { display: block; width: 100%; height: auto; }
+.chart-grid { stroke: var(--line); stroke-width: 1; }
+.chart-axis-text { fill: var(--muted); font-size: 11px; }
+.chart-axis-title { fill: var(--muted); font-size: 11px; font-weight: 600; }
+.chart-value-text { fill: var(--navy); font-size: 11px; font-weight: 700; }
+.chart-line { fill: none; stroke: var(--navy-2); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.chart-area { fill: var(--navy-2); opacity: 0.1; }
+.chart-dot { fill: #fff; stroke: var(--navy-2); stroke-width: 2; }
+.chart-bar { fill: #8da2cc; transition: fill .12s; }
+.chart-bar.highlight { fill: var(--red); }
+.chart-bar.active { fill: var(--navy); }
+.chart-tip-box { fill: var(--navy); opacity: 0.95; }
+.chart-tip-title { fill: #fff; font-size: 12px; font-weight: 700; }
+.chart-tip-text { fill: #dbe3f5; font-size: 12px; }
+
+.demand-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.demand-list li { display: grid; grid-template-columns: minmax(130px, 220px) 1fr 84px; align-items: center; gap: 12px; font-size: 14px; }
+.demand-name { color: var(--text); font-weight: 600; }
+.demand-track { height: 14px; border-radius: 7px; background: #eef1f8; overflow: hidden; }
+.demand-fill { display: block; height: 100%; border-radius: 7px; background: var(--navy-2); }
+.demand-list li:first-child .demand-fill { background: var(--red); }
+.demand-value { text-align: right; color: var(--muted); font-size: 13px; white-space: nowrap; }
+
+@media (max-width: 600px) {
+  .demand-list li { grid-template-columns: 1fr 70px; }
+  .demand-track { grid-column: 1 / -1; grid-row: 2; }
+  .demand-value { grid-row: 1; grid-column: 2; }
+}

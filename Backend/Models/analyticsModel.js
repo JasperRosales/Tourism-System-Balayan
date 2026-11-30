@@ -12,6 +12,7 @@ export const countByStatus = async (from, to) =>
 const exclusion = (excluded, column = 'status') => (excluded.length ? ` AND ${column} NOT IN (?)` : '');
 const params = (from, to, excluded) => (excluded.length ? [from, to, excluded] : [from, to]);
 
+
 export const countByDate = async (from, to, excluded = []) =>
   (await pool.query(
     `SELECT date, COUNT(*) AS c FROM appointments
@@ -19,6 +20,7 @@ export const countByDate = async (from, to, excluded = []) =>
      GROUP BY date ORDER BY date`,
     params(from, to, excluded)
   ))[0];
+
 
 export const countByService = async (from, to, excluded = []) =>
   (await pool.query(
@@ -28,6 +30,7 @@ export const countByService = async (from, to, excluded = []) =>
      GROUP BY s.id, s.name ORDER BY c DESC, s.name`,
     params(from, to, excluded)
   ))[0];
+
 
 export const countByTimeSlot = async (from, to, excluded = []) =>
   (await pool.query(

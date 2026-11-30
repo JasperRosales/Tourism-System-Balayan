@@ -1,7 +1,6 @@
 import * as M from '../Models/analyticsModel.js';
 import { HttpError } from './appointmentService.js';
 
-
 export const SUMMARY_STATUSES = [
   'Pending', 'Confirmed', 'Declined', 'Cancelled', 'Completed', 'No-show', 'Rescheduled',
 ];
@@ -22,15 +21,14 @@ function parseDate(value) {
   return real ? date : null;
 }
 
-
 export function getRanges(dateStr) {
   const date = parseDate(dateStr);
   if (!date) throw new HttpError(400, 'Invalid date. Use the format YYYY-MM-DD.');
 
   const weekStart = new Date(date);
-  weekStart.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7)); // Lunes
+  weekStart.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7)); 
   const weekEnd = new Date(weekStart);
-  weekEnd.setUTCDate(weekStart.getUTCDate() + 6); // Linggo
+  weekEnd.setUTCDate(weekStart.getUTCDate() + 6); 
 
   const y = date.getUTCFullYear();
   const m = date.getUTCMonth();
@@ -75,7 +73,6 @@ export async function getAppointmentSummary(dateInput) {
 
 export const DEMAND_EXCLUDED_STATUSES = [];
 
-export const DAILY_MAX_DAYS = 31;
 export const WEEKLY_MAX_DAYS = 120;
 export const MAX_RANGE_DAYS = 366;
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -106,7 +103,6 @@ export function resolveRange(fromInput, toInput) {
 export const pickGranularity = (days) =>
   days <= DAILY_MAX_DAYS ? 'daily' : days <= WEEKLY_MAX_DAYS ? 'weekly' : 'monthly';
 
-
 export function buildBuckets(from, to, granularity) {
   const start = parseDate(from);
   const end = parseDate(to);
@@ -128,7 +124,6 @@ export function buildBuckets(from, to, granularity) {
   }
   return buckets;
 }
-
 
 export async function getAppointmentTrends(fromInput, toInput) {
   const { from, to, days } = resolveRange(fromInput, toInput);

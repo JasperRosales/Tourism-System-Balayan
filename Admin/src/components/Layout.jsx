@@ -11,8 +11,7 @@ const NAV = [
   { to: '/analytics', label: 'Analytics', roles: ['Admin', 'Staff'] },
   { to: '/survey-qr', label: 'Survey QR', roles: ['Admin', 'Staff'] },
   { to: '/survey-responses', label: 'Survey Responses', roles: ['Admin', 'Staff'] },
-  { to: '/services', label: 'Services & availability', roles: ['Admin'], pill: 'ADMIN' },
-  { to: '/services', label: 'Services & availability', roles: ['Admin'] },
+  { to: '/services', label: 'Services & availability', roles: ['Admin', 'Staff'] },
 ];
 
 const ROLE_LABEL = { Admin: 'Office Admin', Staff: 'Office Staff' };
@@ -26,7 +25,7 @@ export default function Layout() {
           <Logo size={36} />
           <div>
             <strong>Visit Balayan</strong>
-            <span>Admin portal</span>
+            <span>Admin and Staff Portal</span>
           </div>
         </div>
 

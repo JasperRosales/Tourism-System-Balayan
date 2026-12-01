@@ -43,7 +43,7 @@ export default function Login() {
         <nav>
           <a href={CLIENT_URL}>Book appointment</a>
           <a href={CLIENT_URL}>Track appointment</a>
-          <span className="current">Admin login</span>
+          <span className="current">login</span>
         </nav>
       </header>
 

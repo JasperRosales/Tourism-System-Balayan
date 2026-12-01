@@ -4,7 +4,7 @@ import Layout from './components/Layout.jsx';
 import Login from './pages/Login.jsx';
 import Appointments from './pages/Appointments.jsx';
 import Schedule from './pages/Schedule.jsx';
-import Services from './pages/Services.jsx';
+import ServicesAccessGate from './components/ServicesAccessGate.jsx';
 import SurveyQR from './pages/SurveyQR.jsx';
 import ResponsesPage from './ResponsesPage.jsx';
 import Analytics from './pages/Analytics.jsx';
@@ -20,7 +20,7 @@ function RequireAuth({ roles, children }) {
 }
 
 // [Breakdown 1.3.1] Implement personnel authentication and role-based access
-// Frontend: routes: /appointments and /schedule for Admin and Staff; /services for Admin only
+// Frontend: routes: /appointments and /schedule for Admin and Staff; /services requires Admin verification
 // [Breakdown 1.2.1] Implement service and availability setup
 // Frontend: /services
 // [Breakdown 1.2.2] Implement appointment review, approval, and confirmation
@@ -41,13 +41,8 @@ export default function App() {
 
         <Route
           path="/services"
-          element={
-            <RequireAuth roles={['Admin']}>
-              <Services />
-            </RequireAuth>
-          }
+          element={<ServicesAccessGate />}
         />
-        <Route path="/services" element={<RequireAuth roles={['Admin']}><Services /></RequireAuth>} />
       </Route>
       <Route path="*" element={<Navigate to="/appointments" replace />} />
     </Routes>

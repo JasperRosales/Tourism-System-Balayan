@@ -73,7 +73,7 @@ function normalizeService(service) {
 
 // [Breakdown 1.2.1] Implement service and availability setup
 // Frontend: manage services (add, edit, activate/deactivate), operating days, hours, slot length, capacity, break time and blocked dates, with validation and feedback
-export default function Services() {
+export default function Services({ accessToken }) {
   const [services, setServices] = useState([]);
   const [blockedDates, setBlockedDates] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -98,12 +98,12 @@ const [deletingBlocked, setDeletingBlocked] = useState(false);
   );
 
   async function loadServices() {
-    const data = await getServices();
+    const data = await getServices(accessToken);
     setServices((Array.isArray(data) ? data : []).map(normalizeService));
   }
 
   async function loadBlockedDates(serviceId = blockedServiceId) {
-    const data = await getBlockedDates(serviceId);
+    const data = await getBlockedDates(serviceId, accessToken);
     setBlockedDates(Array.isArray(data) ? data : []);
   }
 
@@ -122,7 +122,7 @@ const [deletingBlocked, setDeletingBlocked] = useState(false);
 
   useEffect(() => {
     loadPage();
-  }, []);
+  }, [accessToken]);
 
   function openAddForm() {
     setEditingId(null);
@@ -212,10 +212,10 @@ const [deletingBlocked, setDeletingBlocked] = useState(false);
 
     try {
       if (editingId) {
-        await updateService(editingId, payload);
+        await updateService(editingId, payload, accessToken);
         setNotice('Service updated successfully.');
       } else {
-        await createService(payload);
+        await createService(payload, accessToken);
         setNotice('Service created successfully.');
       }
 
@@ -242,7 +242,7 @@ const [deletingBlocked, setDeletingBlocked] = useState(false);
     setNotice('');
 
     try {
-      await changeServiceStatus(service.id, nextStatus);
+      await changeServiceStatus(service.id, nextStatus, accessToken);
       await loadServices();
       setNotice(`Service ${nextStatus ? 'activated' : 'deactivated'} successfully.`);
     } catch (err) {
@@ -269,7 +269,7 @@ const [deletingBlocked, setDeletingBlocked] = useState(false);
         service_id: Number(blockedServiceId),
         date: blockedDate,
         label: blockedLabel.trim(),
-      });
+      }, accessToken);
 
       setBlockedDate('');
       setBlockedLabel('');
@@ -301,7 +301,7 @@ async function executeDeleteBlockedDate() {
   setNotice('');
 
   try {
-    await deleteBlockedDate(item.id);
+    await deleteBlockedDate(item.id, accessToken);
     await loadBlockedDates();
     setNotice('Blocked date removed successfully.');
   } catch (err) {

@@ -26,6 +26,16 @@ export const login = async (req, res) => {
   }
 };
 
+export const verifyServicesAccess = async (req, res) => {
+  try {
+    res.json({
+      token: await Auth.createServicesAccessToken(req.body?.password, req.admin),
+    });
+  } catch (e) {
+    fail(res, e);
+  }
+};
+
 // [Breakdown 1.3.1] Implement personnel authentication and role-based access
 // Backend: returns the logged-in personnel from the verified token
 export const me = (req, res) => res.json({ admin: req.admin });

@@ -1,5 +1,6 @@
 import * as M from '../Models/surveyModel.js';
 import { validateSurvey } from './surveyValidation.js';
+import { consumeSurveyLink } from './surveyLinkService.js';
 
 // 2.2.1 Implement survey form and response submission (Backend)
 export const createResponse = async (input) => {
@@ -7,18 +8,26 @@ export const createResponse = async (input) => {
   const r = data.ratings || {};
   const sqd = (i) => (r[`SQD${i}`] !== undefined ? r[`SQD${i}`] : null);
 
-  const id = await M.insertResponse([
-    data.clientType || null,
-    data.date || null,
-    data.sex || null,
-    data.age ? Number(data.age) : null,
-    data.region || null,
-    data.service || null,
-    data.cc1 || null,
-    data.cc2 || null,
-    data.cc3 || null,
-    sqd(0), sqd(1), sqd(2), sqd(3), sqd(4), sqd(5), sqd(6), sqd(7), sqd(8),
-    data.suggestions || null,
-  ]);
-  return { id };
+  // 2.1.2: kung galing sa QR link, i-validate at i-mark as used (isang beses lang)
+  const release = input.token ? await consumeSurveyLink(input.token) : null;
+
+  try {
+    const id = await M.insertResponse([
+      data.clientType || null,
+      data.date || null,
+      data.sex || null,
+      data.age ? Number(data.age) : null,
+      data.region || null,
+      data.service || null,
+      data.cc1 || null,
+      data.cc2 || null,
+      data.cc3 || null,
+      sqd(0), sqd(1), sqd(2), sqd(3), sqd(4), sqd(5), sqd(6), sqd(7), sqd(8),
+      data.suggestions || null,
+    ]);
+    return { id };
+  } catch (e) {
+    if (release) await release(); // pumalya ang pag-save, ibalik ang link
+    throw e;
+  }
 };

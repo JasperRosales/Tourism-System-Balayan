@@ -61,8 +61,9 @@ function validate(form, ratings) {
   return e;
 }
 
-export default function SurveyForm() {
-  const [form, setForm] = useState(EMPTY_FORM);
+// 2.1.2: kapag galing sa QR scan, may "token" at "initial" (service at date galing sa link)
+export default function SurveyForm({ token = "", initial = {}, hideHero = false, onSubmitted }) {
+  const [form, setForm] = useState({ ...EMPTY_FORM, ...initial });
   const [ratings, setRatings] = useState({});
   const [sent, setSent] = useState(false);
   const [errors, setErrors] = useState({});
@@ -115,14 +116,15 @@ export default function SurveyForm() {
       const res = await fetch(`${API_BASE}/survey`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, ratings }),
+        body: JSON.stringify({ ...form, ratings, ...(token ? { token } : {}) }),
       });
       const result = await res.json();
 
       if (result.success) {
-        setForm(EMPTY_FORM); // nililinis ang mga sagot
-        setRatings({});      // nililinis ang SQD0 hanggang SQD8
+        setForm({ ...EMPTY_FORM, ...initial }); // nililinis ang mga sagot
+        setRatings({});                          // nililinis ang SQD0 hanggang SQD8
         setSent(true);
+        onSubmitted?.();
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
         setServerError(result.message || "Hindi na-submit ang survey.");
@@ -136,23 +138,25 @@ export default function SurveyForm() {
 
   return (
     <>
-      {/* HERO */}
-      <section className="hero">
-        <div className="container">
-          <p className="eyebrow">MUNICIPALITY OF BALAYAN · PROVINCE OF BATANGAS</p>
-          <h1>Help us serve you better.</h1>
-          <h3>Client Satisfaction Measurement (CSM)</h3>
-          <p className="hero-text">
-            This Client Satisfaction Measurement (CSM) tracks the customer experience of government
-            offices. Your feedback on your recently concluded transaction will help this office
-            provide a better service.
-          </p>
-          <p className="hero-note">
-            Personal information shared will be kept confidential and you always have the option to
-            not answer this form.
-          </p>
-        </div>
-      </section>
+      {/* HERO (nakatago kapag galing sa QR landing page) */}
+      {!hideHero && (
+        <section className="hero">
+          <div className="container">
+            <p className="eyebrow">MUNICIPALITY OF BALAYAN · PROVINCE OF BATANGAS</p>
+            <h1>Help us serve you better.</h1>
+            <h3>Client Satisfaction Measurement (CSM)</h3>
+            <p className="hero-text">
+              This Client Satisfaction Measurement (CSM) tracks the customer experience of government
+              offices. Your feedback on your recently concluded transaction will help this office
+              provide a better service.
+            </p>
+            <p className="hero-note">
+              Personal information shared will be kept confidential and you always have the option to
+              not answer this form.
+            </p>
+          </div>
+        </section>
+      )}
 
       {/* FORM */}
       <main className="container" id="survey">

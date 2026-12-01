@@ -1,5 +1,8 @@
 import jwt from 'jsonwebtoken';
 
+// [Breakdown 1.3.1] Implement personnel authentication and role-based access
+// Backend: verifies the Bearer JWT; returns 401 when missing or expired
+// TODO [Breakdown 1.3.1]: the token is trusted for 8h without re-checking admins.active in the database, so a deactivated account keeps access until the token expires. Also fail fast at startup if JWT_SECRET is not set.
 export const requireAuth = (req, res, next) => {
   const h = req.headers.authorization || '';
   const token = h.startsWith('Bearer ') ? h.slice(7) : null;
@@ -12,6 +15,9 @@ export const requireAuth = (req, res, next) => {
   }
 };
 
+// [Breakdown 1.3.1] Implement personnel authentication and role-based access
+// Backend: role-based access: returns 403 when the role is not allowed
+// TODO [Breakdown 1.3.1]: final role list/permissions are to be confirmed with the client (currently Admin and Staff).
 export const requireRole = (...roles) => (req, res, next) =>
   roles.includes(req.admin?.role)
     ? next()

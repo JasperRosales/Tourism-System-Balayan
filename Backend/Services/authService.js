@@ -3,6 +3,9 @@ import jwt from 'jsonwebtoken';
 import * as A from '../Models/adminModel.js';
 import { HttpError } from './appointmentService.js';
 
+// [Breakdown 1.3.1] Implement personnel authentication and role-based access
+// Backend: checks username/password (bcrypt) and issues an 8-hour JWT containing id, role and name
+// TODO [Breakdown 1.3.1]: no login rate limiting / lockout; add before going live.
 export async function login(username, password) {
   const admin = await A.findByUsername(String(username || '').trim());
   const ok = admin && (await bcrypt.compare(String(password || ''), admin.password_hash));

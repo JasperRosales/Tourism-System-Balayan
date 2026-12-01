@@ -1,0 +1,37 @@
+.survey-charts { margin-top: 44px; padding-top: 28px; border-top: 1px solid var(--line); }
+.survey-charts h2 { margin: 0 0 4px; font-size: 24px; color: var(--navy); }
+
+.chart-card { margin-bottom: 18px; }
+.chart-card h3 { margin: 0 0 14px; font-size: 17px; color: var(--navy); }
+.chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; margin-bottom: 18px; }
+.chart-grid .chart-card { margin-bottom: 0; }
+
+.bar-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.bar-list li { display: grid; grid-template-columns: minmax(120px, 240px) 1fr 90px; align-items: center; gap: 12px; font-size: 14px; }
+.bar-list-name { color: var(--text); font-weight: 600; }
+.bar-list-track { height: 14px; border-radius: 7px; background: #eef1f8; overflow: hidden; }
+.bar-list-fill { display: block; height: 100%; border-radius: 7px; background: var(--navy-2); }
+.bar-list li.top .bar-list-fill { background: var(--red); }
+.bar-list-value { text-align: right; color: var(--muted); font-size: 13px; white-space: nowrap; }
+.bar-list-empty { margin: 0; color: var(--muted); }
+
+.stack-bar { display: flex; height: 16px; min-width: 160px; border-radius: 8px; overflow: hidden; background: #eef1f8; }
+.stack-part { display: block; height: 100%; }
+.stack-0 { background: #d0022f; }
+.stack-1 { background: #f08a24; }
+.stack-2 { background: #e0c200; }
+.stack-3 { background: #7bc67e; }
+.stack-4 { background: #1f9d63; }
+.stack-5 { background: #b4bccd; }
+.stack-legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+.stack-dot { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; }
+
+.sqd-table td, .sqd-table th { text-align: center; }
+.sqd-table td:first-child, .sqd-table th:first-child { text-align: left; }
+.sqd-table th { font-size: 11px; }
+
+@media (max-width: 600px) {
+  .bar-list li { grid-template-columns: 1fr 80px; }
+  .bar-list-track { grid-column: 1 / -1; grid-row: 2; }
+  .bar-list-value { grid-row: 1; grid-column: 2; }
+}

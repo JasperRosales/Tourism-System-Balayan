@@ -295,3 +295,26 @@
 .csm-page .sqd-cell { text-align: center; }
 .csm-page .sqd-text, .csm-page .ratings tbody td { text-align: left; }
 .csm-page .sqd-cell { text-align: center !important; }
+
+/* ===== 2.1.2 Survey landing (QR scan) ===== */
+.csm-page .landing { min-height: 100vh; display: flex; flex-direction: column; }
+.csm-page .landing-wrap { width: 100%; max-width: 560px; margin: 0 auto; padding: 24px 16px 48px; }
+.csm-page .landing-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+.csm-page .landing-brand img { width: 40px; height: 40px; object-fit: contain; }
+.csm-page .landing-card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 24px 20px; box-shadow: 0 2px 12px rgba(20, 40, 75, 0.06); }
+.csm-page .landing-card h1 { margin: 0 0 10px; font-size: 24px; line-height: 1.2; }
+.csm-page .landing-card h2 { margin: 0 0 8px; font-size: 20px; }
+.csm-page .landing-card p { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+.csm-page .landing-details { margin: 0 0 16px; padding: 12px 14px; background: var(--blue-soft); border-radius: 8px; display: grid; gap: 8px; font-size: 14px; }
+.csm-page .landing-details div { display: flex; justify-content: space-between; gap: 12px; }
+.csm-page .landing-details dt { color: var(--muted); }
+.csm-page .landing-details dd { margin: 0; font-weight: 600; text-align: right; }
+.csm-page .confidential { margin: 0 0 20px; padding: 12px 14px; border-left: 4px solid var(--blue); background: #f3f7ff; border-radius: 4px; font-size: 13px; color: var(--ink); }
+.csm-page .landing-card .btn { width: 100%; min-height: 48px; font-size: 16px; }
+.csm-page .landing-status { text-align: center; }
+.csm-page .landing-icon { width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 50%; display: grid; place-items: center; font-size: 28px; font-weight: 700; }
+.csm-page .landing-icon.is-error { background: #fef3f2; color: #b42318; }
+.csm-page .landing-icon.is-warn { background: #fffaeb; color: #b54708; }
+.csm-page .landing-icon.is-ok { background: #ecfdf3; color: #027a48; }
+.csm-page .landing-spinner { width: 36px; height: 36px; margin: 8px auto 14px; border: 4px solid var(--line); border-top-color: var(--blue); border-radius: 50%; animation: landing-spin 0.8s linear infinite; }
+@keyframes landing-spin { to { transform: rotate(360deg); } }

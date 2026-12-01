@@ -11,6 +11,7 @@ import surveyLinkRoute from './Routes/surveyLinkRoute.js';
 import { describeDbError } from './Utils/dbError.js';
 import analyticsRoute from './Routes/analyticsRoute.js';
 import surveyAnalyticsRoute from './Routes/surveyAnalyticsRoute.js';
+import surveyAccessRoute from './Routes/surveyAccessRoute.js';
 
 const REQUIRED_TABLES = [
   'services', 'blocked_dates', 'appointments', 'appointment_history', 'admins', 'survey_responses', 'survey_links'
@@ -82,7 +83,8 @@ app.get('/api/health/db', async (_req, res) => {
 
 app.use('/api', appointmentRoute);
 app.use('/api/admin', adminRoute);
-app.use('/api/admin/analytics', analyticsRoute);  
+app.use('/api/admin/analytics', analyticsRoute);
+app.use('/api/survey/access', surveyAccessRoute);  
 app.use('/api/survey', surveySubmissionRoute);          // 2.2.1 submit
 app.use('/api/survey-responses', surveyResponseRoute);  // 2.2.2 manage
 app.use('/api/admin/survey-links', surveyLinkRoute);    // 2.1.1 QR

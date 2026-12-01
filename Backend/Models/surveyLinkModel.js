@@ -16,3 +16,29 @@ export const findActiveLink = async (appointmentId) => {
     : 'SELECT * FROM survey_links WHERE appointment_id = ? AND used_at IS NULL AND expires_at > NOW() ORDER BY id DESC LIMIT 1';
   return (await pool.query(sql, appointmentId == null ? [] : [appointmentId]))[0][0];
 };
+
+// 2.1.2 Survey access through QR scan
+export const findForAccess = async (token) =>
+  (await pool.query(
+    `SELECT l.id, l.token, l.appointment_id, l.expires_at, l.used_at,
+            (l.expires_at <= NOW()) AS is_expired,
+            a.reference, a.date AS appointment_date, s.name AS service_name
+       FROM survey_links l
+       LEFT JOIN appointments a ON a.id = l.appointment_id
+       LEFT JOIN services s ON s.id = a.service_id
+      WHERE l.token = ?`,
+    [token]
+  ))[0][0];
+
+// Atomic: isang beses lang puwedeng gamitin ang appointment link.
+// Ang office-wide link (appointment_id NULL) ay hindi nagiging "used".
+export const markUsed = async (token) =>
+  (await pool.query(
+    `UPDATE survey_links SET used_at = NOW()
+      WHERE token = ? AND appointment_id IS NOT NULL
+        AND used_at IS NULL AND expires_at > NOW()`,
+    [token]
+  ))[0].affectedRows;
+
+export const releaseUsed = (token) =>
+  pool.query('UPDATE survey_links SET used_at = NULL WHERE token = ?', [token]);

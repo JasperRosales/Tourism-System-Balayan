@@ -2,6 +2,8 @@ import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
 import Logo from './Logo.jsx';
 
+// [Breakdown 1.3.1] Implement personnel authentication and role-based access
+// Frontend: role-based navigation: each link lists the roles allowed to see it
 const NAV = [
   { to: '/appointments', label: 'Requests', roles: ['Admin', 'Staff'] },
   { to: '/schedule', label: 'Schedule', roles: ['Admin', 'Staff'] },
@@ -9,6 +11,7 @@ const NAV = [
   { to: '/survey-qr', label: 'Survey QR', roles: ['Admin', 'Staff'] },
   { to: '/survey-responses', label: 'Survey Responses', roles: ['Admin', 'Staff'] },
   { to: '/services', label: 'Services & availability', roles: ['Admin'], pill: 'ADMIN' },
+  { to: '/services', label: 'Services & availability', roles: ['Admin'] },
 ];
 
 const ROLE_LABEL = { Admin: 'Office Admin', Staff: 'Office Staff' };

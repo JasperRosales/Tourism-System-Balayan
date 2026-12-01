@@ -4,6 +4,8 @@ import { adminLogin, adminMe, session } from './api.js';
 const AuthContext = createContext(null);
 export const useAuth = () => useContext(AuthContext);
 
+// [Breakdown 1.3.1] Implement personnel authentication and role-based access
+// Frontend: login state, session verification on load, logout
 export function AuthProvider({ children }) {
   const [admin, setAdmin] = useState(() => session.get()?.admin || null);
   const [checking, setChecking] = useState(() => Boolean(session.get()?.token));

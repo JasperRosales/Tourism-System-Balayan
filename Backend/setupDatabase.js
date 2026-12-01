@@ -120,15 +120,6 @@ await q(`CREATE TABLE IF NOT EXISTS appointment_history (
   FOREIGN KEY (appointment_id) REFERENCES appointments(id) ON DELETE CASCADE
 )`);
 
-// ---- survey_links ----
-await q(`CREATE TABLE IF NOT EXISTS survey_links (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  service_id INT NOT NULL,
-  link VARCHAR(255) NOT NULL,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE CASCADE
-)`);
-
 // ---- admins ----
 await q(`CREATE TABLE IF NOT EXISTS admins (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -169,16 +160,23 @@ await q(`CREATE TABLE IF NOT EXISTS survey_responses (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 )`);
 
-// ---- survey_links ----
+// ---- survey_links (QR Code Generation)
+if (await tableExists(DB, 'survey_links') && !(await columnMap(DB, 'survey_links')).token) {
+  await q('DROP TABLE survey_links');
+  console.log('  ~ replaced old survey_links table');
+}
 await q(`CREATE TABLE IF NOT EXISTS survey_links (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  service_id INT NOT NULL,
-  link VARCHAR(255) NOT NULL,
+  token VARCHAR(64) NOT NULL UNIQUE,
+  appointment_id INT NULL,
+  expires_at DATETIME NOT NULL,
+  used_at DATETIME NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE CASCADE
+  INDEX idx_survey_appointment (appointment_id),
+  FOREIGN KEY (appointment_id)
+    REFERENCES appointments(id)
+    ON DELETE CASCADE
 )`);
-
-
 
 // Sample na services/blocked dates (galing sa schema.sql) para sa bagong database lang
 if (servicesWasNew) {

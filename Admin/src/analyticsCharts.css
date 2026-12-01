@@ -1,4 +1,3 @@
-/* 3.1.2 charts. Gumagamit ng variables ng styles.css at ng analytics.css (3.1.1) */
 .trends-section { margin-top: 44px; padding-top: 28px; border-top: 1px solid var(--line); }
 .trends-heading h2 { margin: 0 0 4px; font-size: 24px; color: var(--navy); }
 

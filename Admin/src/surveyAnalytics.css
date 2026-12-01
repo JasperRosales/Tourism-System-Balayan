@@ -12,3 +12,8 @@
 .survey-favorable { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
 .survey-bar { width: 90px; height: 10px; border-radius: 5px; background: #eef1f8; overflow: hidden; }
 .survey-bar span { display: block; height: 100%; background: #1f9d63; }
+
+.suggestion-item { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.suggestion-item:last-child { border-bottom: none; }
+.suggestion-item small { color: var(--muted); }
+.suggestion-item p { margin: 4px 0 0; }

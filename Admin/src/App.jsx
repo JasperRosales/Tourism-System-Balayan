@@ -1,6 +1,4 @@
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { useEffect } from 'react';
-
+import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './auth.jsx';
 import Layout from './components/Layout.jsx';
 import Login from './pages/Login.jsx';
@@ -11,68 +9,30 @@ import SurveyQR from './pages/SurveyQR.jsx';
 import ResponsesPage from './ResponsesPage.jsx';
 import Analytics from './pages/Analytics.jsx';
 
+// [Breakdown 1.3.1] Implement personnel authentication and role-based access
+// Frontend: route guard: redirects to /login when signed out and away from pages the role cannot use
 function RequireAuth({ roles, children }) {
   const { admin, checking } = useAuth();
-
-  if (checking) {
-    return <p className="center-note">Checking your session...</p>;
-  }
-
-  if (!admin) {
-    return <Navigate to="/login" replace />;
-  }
-
-  if (roles && !roles.includes(admin.role)) {
-    return <Navigate to="/appointments" replace />;
-  }
-
+  if (checking) return <p className="center-note">Checking your session...</p>;
+  if (!admin) return <Navigate to="/login" replace />;
+  if (roles && !roles.includes(admin.role)) return <Navigate to="/appointments" replace />;
   return children;
 }
 
+// [Breakdown 1.3.1] Implement personnel authentication and role-based access
+// Frontend: routes: /appointments and /schedule for Admin and Staff; /services for Admin only
+// [Breakdown 1.2.1] Implement service and availability setup
+// Frontend: /services
+// [Breakdown 1.2.2] Implement appointment review, approval, and confirmation
+// Frontend: /appointments
+// [Breakdown 1.2.3] Implement appointment schedule monitoring
+// Frontend: /schedule
 export default function App() {
   const { admin } = useAuth();
-  const location = useLocation();
-
-  // Update browser tab title and favicon
-  useEffect(() => {
-    const isLogin = location.pathname === '/login';
-
-    document.title = isLogin
-      ? 'Visit Balayan | Staff Login'
-      : 'Visit Balayan | Staff Dashboard';
-
-    // Set browser tab logo
-    let favicon = document.querySelector("link[rel~='icon']");
-
-    if (!favicon) {
-      favicon = document.createElement('link');
-      favicon.rel = 'icon';
-      document.head.appendChild(favicon);
-    }
-
-    favicon.type = 'image/png';
-    favicon.href = '/balayanlogo.png';
-
-  }, [location.pathname]);
-
   return (
     <Routes>
-      <Route
-        path="/login"
-        element={
-          admin
-            ? <Navigate to="/appointments" replace />
-            : <Login />
-        }
-      />
-
-      <Route
-        element={
-          <RequireAuth>
-            <Layout />
-          </RequireAuth>
-        }
-      >
+      <Route path="/login" element={admin ? <Navigate to="/appointments" replace /> : <Login />} />
+      <Route element={<RequireAuth><Layout /></RequireAuth>}>
         <Route path="/appointments" element={<Appointments />} />
         <Route path="/schedule" element={<Schedule />} />
         <Route path="/analytics" element={<Analytics />} />
@@ -87,12 +47,9 @@ export default function App() {
             </RequireAuth>
           }
         />
+        <Route path="/services" element={<RequireAuth roles={['Admin']}><Services /></RequireAuth>} />
       </Route>
-
-      <Route
-        path="*"
-        element={<Navigate to="/appointments" replace />}
-      />
+      <Route path="*" element={<Navigate to="/appointments" replace />} />
     </Routes>
   );
 }

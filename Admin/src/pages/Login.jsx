@@ -3,6 +3,8 @@ import { useAuth } from '../auth.jsx';
 import { CLIENT_URL } from '../config.js';
 import Logo from '../components/Logo.jsx';
 
+// [Breakdown 1.3.1] Implement personnel authentication and role-based access
+// Frontend: personnel login page with messages for empty fields, invalid credentials and server errors
 export default function Login() {
   const { login } = useAuth();
   const [username, setUsername] = useState('');
@@ -59,7 +61,7 @@ export default function Login() {
 
           <form className="login-form" onSubmit={submit} noValidate>
             <h1>Sign in</h1>
-            <p className="muted">Use your office account. Access depends on your role.</p>
+            <p className="muted">Use your office account.</p>
 
             {error && <p className="alert" role="alert">{error}</p>}
 

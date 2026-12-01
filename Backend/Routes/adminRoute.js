@@ -7,7 +7,8 @@ import { Router } from 'express';
 import * as C from '../Controllers/adminController.js';
 import {
   requireAuth,
-  requireRole
+  requireRole,
+  requireServicesAccess
 } from '../Middleware/auth.js';
 
 const router = Router();
@@ -28,45 +29,48 @@ router.get('/me', requireAuth, C.me);
 // Backend: role-based access: requireAuth verifies the token, requireRole limits by role
 // Admin-only protection
 const adminOnly = [requireAuth, requireRole('Admin')];
+const servicesAccessOnly = [requireServicesAccess];
+
+router.post('/services/access', ...adminOnly, C.verifyServicesAccess);
 
 // ================= SERVICE MANAGEMENT =================
 
 // [Breakdown 1.2.1] Implement service and availability setup
 // Backend: retrieve services (including inactive) with their availability settings
 // Get all services
-router.get('/services', ...adminOnly, C.getAllServices);
+router.get('/services', ...servicesAccessOnly, C.getAllServices);
 
 // [Breakdown 1.2.1] Implement service and availability setup
 // Backend: create a service with validated availability settings
 // Add service
-router.post('/services', ...adminOnly, C.createService);
+router.post('/services', ...servicesAccessOnly, C.createService);
 
 // [Breakdown 1.2.1] Implement service and availability setup
 // Backend: update a service and its availability settings
 // Update service
-router.put('/services/:id', ...adminOnly, C.updateService);
+router.put('/services/:id', ...servicesAccessOnly, C.updateService);
 
 // [Breakdown 1.2.1] Implement service and availability setup
 // Backend: deactivate/reactivate a service (soft delete, nothing is removed)
 // Activate or deactivate service
-router.patch('/services/:id/status', ...adminOnly, C.changeServiceStatus);
+router.patch('/services/:id/status', ...servicesAccessOnly, C.changeServiceStatus);
 
 // ================= BLOCKED DATE MANAGEMENT =================
 
 // [Breakdown 1.2.1] Implement service and availability setup
 // Backend: list blocked dates (holidays/closures), optionally per service
 // Get blocked dates
-router.get('/blocked-dates', ...adminOnly, C.getBlockedDates);
+router.get('/blocked-dates', ...servicesAccessOnly, C.getBlockedDates);
 
 // [Breakdown 1.2.1] Implement service and availability setup
 // Backend: block a date for a service
 // Add blocked date
-router.post('/blocked-dates', ...adminOnly, C.createBlockedDate);
+router.post('/blocked-dates', ...servicesAccessOnly, C.createBlockedDate);
 
 // [Breakdown 1.2.1] Implement service and availability setup
 // Backend: unblock a date
 // Delete blocked date
-router.delete('/blocked-dates/:id', ...adminOnly, C.deleteBlockedDate);
+router.delete('/blocked-dates/:id', ...servicesAccessOnly, C.deleteBlockedDate);
 
 // ================= APPOINTMENT MANAGEMENT =================
 

@@ -18,3 +18,23 @@ export async function login(username, password) {
   );
   return { token, admin: { id: admin.id, fullName: admin.full_name, username: admin.username, role: admin.role } };
 }
+
+export async function createServicesAccessToken(password, admin) {
+  const passwordHash = process.env.SERVICES_ACCESS_PASSWORD_HASH;
+  if (!passwordHash || !/^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/.test(passwordHash)) {
+    throw new HttpError(503, 'Services access password is not configured correctly on the server.');
+  }
+  if (typeof password !== 'string' || password.length < 8) {
+    throw new HttpError(400, 'Services password must be at least 8 characters.');
+  }
+
+  if (!(await bcrypt.compare(password, passwordHash))) {
+    throw new HttpError(401, 'Incorrect Services & Availability password.');
+  }
+
+  return jwt.sign(
+    { id: admin.id, scope: 'services:manage' },
+    process.env.JWT_SECRET,
+    { expiresIn: '30m' }
+  );
+}

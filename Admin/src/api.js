@@ -16,15 +16,16 @@ export const session = {
 const navigation = performance.getEntriesByType('navigation')[0];
 if (!navigation || navigation.type !== 'reload') session.clear();
 
-export async function request(path, { method = 'GET', body } = {}) {
+export async function request(path, { method = 'GET', body, token } = {}) {
   const s = session.get();
+  const authToken = token === undefined ? s?.token : token;
   let res;
   try {
     res = await fetch(`${BASE}${path}`, {
       method,
       headers: {
         'Content-Type': 'application/json',
-        ...(s?.token ? { Authorization: `Bearer ${s.token}` } : {}),
+        ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
       },
       body: body ? JSON.stringify(body) : undefined,
     });
@@ -44,7 +45,10 @@ export async function request(path, { method = 'GET', body } = {}) {
 }
 
 export const adminLogin = (username, password) =>
-  request('/admin/login', { method: 'POST', body: { username, password } });
+  request('/admin/login', { method: 'POST', body: { username, password }, token: null });
+
+export const verifyServicesAccess = (password) =>
+  request('/admin/services/access', { method: 'POST', body: { password } });
 
 export const adminMe = () => request('/admin/me');
 
@@ -94,33 +98,34 @@ export const updateAppointmentOutcome = (reference, outcome) =>
   );
 
   
-export const getServices = () => request('/admin/services');
+export const getServices = (token) => request('/admin/services', { token });
 
-export const createService = (data) =>
-  request('/admin/services', { method: 'POST', body: data });
+export const createService = (data, token) =>
+  request('/admin/services', { method: 'POST', body: data, token });
 
-export const updateService = (id, data) =>
-  request(`/admin/services/${id}`, { method: 'PUT', body: data });
+export const updateService = (id, data, token) =>
+  request(`/admin/services/${id}`, { method: 'PUT', body: data, token });
 
-export const changeServiceStatus = (id, active) =>
+export const changeServiceStatus = (id, active, token) =>
   request(`/admin/services/${id}/status`, {
     method: 'PATCH',
     body: { active },
+    token,
   });
 
 
-export const getBlockedDates = (serviceId = '') => {
+export const getBlockedDates = (serviceId = '', token) => {
   const query = serviceId
     ? `?serviceId=${encodeURIComponent(serviceId)}`
     : '';
-  return request(`/admin/blocked-dates${query}`);
+  return request(`/admin/blocked-dates${query}`, { token });
 };
 
-export const createBlockedDate = (data) =>
-  request('/admin/blocked-dates', { method: 'POST', body: data });
+export const createBlockedDate = (data, token) =>
+  request('/admin/blocked-dates', { method: 'POST', body: data, token });
 
-export const deleteBlockedDate = (id) =>
-  request(`/admin/blocked-dates/${id}`, { method: 'DELETE' });
+export const deleteBlockedDate = (id, token) =>
+  request(`/admin/blocked-dates/${id}`, { method: 'DELETE', token });
 
 export const getSurveyLinkOffice = () => request('/admin/survey-links/office');
 

@@ -22,3 +22,10 @@ export const requireRole = (...roles) => (req, res, next) =>
   roles.includes(req.admin?.role)
     ? next()
     : res.status(403).json({ message: 'You do not have permission to do that.' });
+
+export const requireServicesAccess = (req, res, next) =>
+  requireAuth(req, res, () =>
+    req.admin?.scope === 'services:manage'
+      ? next()
+      : res.status(403).json({ message: 'Services & Availability verification is required.' })
+  );

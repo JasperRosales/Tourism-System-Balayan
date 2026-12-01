@@ -238,7 +238,7 @@ export default function Home({ onBook, onTrack }) {
           <strong>Services</strong>
           <p>Tourism information and Assistance</p>
           <p>Tour guide accredetation</p>
-          <p>Tourism esstablishment accredetation</p>
+          <p>Tourism establishment accredetation</p>
           <p>Event or venue inquiry</p>
         </div>
       </footer>

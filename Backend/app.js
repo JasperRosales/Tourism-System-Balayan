@@ -85,11 +85,8 @@ app.use('/api/admin', adminRoute);
 app.use('/api/admin/analytics', analyticsRoute);  
 app.use('/api/survey', surveySubmissionRoute);          // 2.2.1 submit
 app.use('/api/survey-responses', surveyResponseRoute);  // 2.2.2 manage
-<<<<<<< HEAD
 app.use('/api/admin/survey-links', surveyLinkRoute);    // 2.1.1 QR
-=======
 app.use('/api/admin/analytics', surveyAnalyticsRoute);
->>>>>>> 76106c61569ddade5907d5b0aab6345878b095bf
 
 app.use('/api', (_req, res) => {
   res.status(404).json({ message: 'API route not found.', error: 'API route not found.' });

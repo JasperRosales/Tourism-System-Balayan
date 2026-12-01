@@ -169,18 +169,13 @@ await q(`CREATE TABLE IF NOT EXISTS survey_responses (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 )`);
 
-// ---- survey_links (QR Code Generation)
+// ---- survey_links ----
 await q(`CREATE TABLE IF NOT EXISTS survey_links (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  token VARCHAR(64) NOT NULL UNIQUE,
-  appointment_id INT NULL,
-  expires_at DATETIME NOT NULL,
-  used_at DATETIME NULL,
+  service_id INT NOT NULL,
+  link VARCHAR(255) NOT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  INDEX idx_survey_appointment (appointment_id),
-  FOREIGN KEY (appointment_id)
-    REFERENCES appointments(id)
-    ON DELETE CASCADE
+  FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE CASCADE
 )`);
 
 

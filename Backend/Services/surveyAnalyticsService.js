@@ -31,7 +31,6 @@ export const getSurveySummary = async ({ from, to, service }) => {
   let allScore = 0;
   let allFavorable = 0;
 
-  // SQD0 hanggang SQD8
   for (let i = 0; i <= 8; i++) {
     let answers = 0;
     let score = 0;
@@ -40,7 +39,7 @@ export const getSurveySummary = async ({ from, to, service }) => {
     for (const response of responses) {
       const value = response[`sqd${i}`];
 
-      if (value === NOT_APPLICABLE) continue; 
+      if (value === NOT_APPLICABLE) continue;
 
       answers++;
       score += toScore(value);
@@ -60,7 +59,6 @@ export const getSurveySummary = async ({ from, to, service }) => {
     allFavorable += favorable;
   }
 
-  
   const overall = {
     answers: allAnswers,
     average: allAnswers ? round(allScore / allAnswers, 2) : null,

@@ -71,6 +71,8 @@ function normalizeService(service) {
   };
 }
 
+// [Breakdown 1.2.1] Implement service and availability setup
+// Frontend: manage services (add, edit, activate/deactivate), operating days, hours, slot length, capacity, break time and blocked dates, with validation and feedback
 export default function Services() {
   const [services, setServices] = useState([]);
   const [blockedDates, setBlockedDates] = useState([]);
@@ -87,6 +89,8 @@ export default function Services() {
   const [blockedDate, setBlockedDate] = useState('');
   const [blockedLabel, setBlockedLabel] = useState('');
   const [addingBlocked, setAddingBlocked] = useState(false);
+  const [deleteBlockedConfirm, setDeleteBlockedConfirm] = useState(null);
+const [deletingBlocked, setDeletingBlocked] = useState(false);
 
   const activeCount = useMemo(
     () => services.filter((service) => Number(service.active) === 1).length,
@@ -167,6 +171,8 @@ export default function Services() {
     });
   }
 
+  // [Breakdown 1.2.1] Implement service and availability setup
+  // Frontend: create or update a service
   async function handleSave(event) {
     event.preventDefault();
     setError('');
@@ -222,6 +228,8 @@ export default function Services() {
     }
   }
 
+  // [Breakdown 1.2.1] Implement service and availability setup
+  // Frontend: deactivate / reactivate a service
   async function handleStatusChange(service) {
     const nextStatus = Number(service.active) === 1 ? 0 : 1;
     const action = nextStatus ? 'activate' : 'deactivate';
@@ -242,6 +250,8 @@ export default function Services() {
     }
   }
 
+  // [Breakdown 1.2.1] Implement service and availability setup
+  // Frontend: add a blocked date
   async function handleAddBlockedDate(event) {
     event.preventDefault();
     setError('');
@@ -272,34 +282,87 @@ export default function Services() {
     }
   }
 
-  async function handleDeleteBlockedDate(item) {
-    if (!window.confirm(`Remove blocked date ${item.date}?`)) return;
+ // [Breakdown 1.2.1] Implement service and availability setup
+ // Frontend: remove a blocked date (with confirmation)
+ function handleDeleteBlockedDate(item) {
+  setError('');
+  setNotice('');
+  setDeleteBlockedConfirm(item);
+}
 
-    setError('');
-    setNotice('');
+async function executeDeleteBlockedDate() {
+  if (!deleteBlockedConfirm || deletingBlocked) return;
 
-    try {
-      await deleteBlockedDate(item.id);
-      await loadBlockedDates();
-      setNotice('Blocked date removed successfully.');
-    } catch (err) {
-      setError(getErrorMessage(err));
-    }
+  const item = deleteBlockedConfirm;
+
+  setDeletingBlocked(true);
+  setDeleteBlockedConfirm(null);
+  setError('');
+  setNotice('');
+
+  try {
+    await deleteBlockedDate(item.id);
+    await loadBlockedDates();
+    setNotice('Blocked date removed successfully.');
+  } catch (err) {
+    setError(getErrorMessage(err));
+  } finally {
+    setDeletingBlocked(false);
   }
-
-  async function handleBlockedFilter(value) {
-    setBlockedServiceId(value);
-    setError('');
-
-    try {
-      await loadBlockedDates(value);
-    } catch (err) {
-      setError(getErrorMessage(err));
-    }
-  }
+}
 
   return (
     <div className="services-page">
+
+      {deleteBlockedConfirm && (
+  <div className="confirm-modal-overlay">
+    <div className="confirm-modal">
+      <div className="confirm-modal-icon">!</div>
+
+      <h2>Remove Blocked Date</h2>
+
+      <p>
+        Are you sure you want to remove this blocked date?
+      </p>
+
+      <div className="confirm-modal-details">
+        <strong>
+          {String(deleteBlockedConfirm.date).slice(0, 10)}
+        </strong>
+
+        <span>
+          {deleteBlockedConfirm.service_name ||
+            deleteBlockedConfirm.service ||
+            'Selected service'}
+        </span>
+
+        {deleteBlockedConfirm.label && (
+          <span>{deleteBlockedConfirm.label}</span>
+        )}
+      </div>
+
+      <div className="confirm-modal-actions">
+        <button
+          type="button"
+          className="confirm-modal-cancel"
+          onClick={() => setDeleteBlockedConfirm(null)}
+          disabled={deletingBlocked}
+        >
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          className="confirm-modal-submit"
+          onClick={executeDeleteBlockedDate}
+          disabled={deletingBlocked}
+        >
+          {deletingBlocked ? 'Removing...' : 'Yes, remove'}
+        </button>
+      </div>
+    </div>
+  </div>
+)}
       <div className="services-heading">
         <div>
           <h1>Services &amp; Availability</h1>
@@ -640,3 +703,4 @@ export default function Services() {
     </div>
   );
 }
+

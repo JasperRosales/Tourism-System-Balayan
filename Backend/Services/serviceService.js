@@ -1,3 +1,4 @@
+// Business rules for service and availability setup (1.2.1).
 
 import * as M from '../Models/serviceModel.js';
 import { HttpError } from './appointmentService.js';
@@ -53,6 +54,8 @@ function normalizeActive(value, defaultValue = 1) {
 }
 
 // Validate and prepare service information
+// [Breakdown 1.2.1] Implement service and availability setup
+// Backend: validates name, operating days (0-6), open/close time, slot minutes, capacity and break window
 function validateService(data, existing = {}) {
   const body = data || {};
 
@@ -158,17 +161,23 @@ function validateService(data, existing = {}) {
   };
 }
 
+// [Breakdown 1.2.1] Implement service and availability setup
+// Backend: retrieve all services
 // Get all services, including inactive services
 export async function listAllServices() {
   return M.getAllServices();
 }
 
+// [Breakdown 1.2.1] Implement service and availability setup
+// Backend: create service
 // Add a new service
 export async function createService(data) {
   const service = validateService(data);
   return M.createService(service);
 }
 
+// [Breakdown 1.2.1] Implement service and availability setup
+// Backend: update service
 // Edit an existing service
 export async function updateService(id, data) {
   const serviceId = validateId(id);
@@ -184,6 +193,8 @@ export async function updateService(id, data) {
   return M.updateService(serviceId, service);
 }
 
+// [Breakdown 1.2.1] Implement service and availability setup
+// Backend: deactivate / reactivate service
 // Activate or deactivate a service
 export async function changeServiceStatus(id, active) {
   const serviceId = validateId(id);
@@ -223,6 +234,8 @@ function validateDate(date) {
 }
 
 
+// [Breakdown 1.2.1] Implement service and availability setup
+// Backend: retrieve blocked dates
 // Get blocked dates
 export async function listBlockedDates(serviceId) {
   if (serviceId !== undefined && serviceId !== null && serviceId !== '') {
@@ -240,6 +253,8 @@ export async function listBlockedDates(serviceId) {
   return M.getBlockedDates();
 }
 
+// [Breakdown 1.2.1] Implement service and availability setup
+// Backend: create blocked date (validated calendar date)
 // Add a blocked date
 export async function createBlockedDate(data) {
   const body = data || {};
@@ -266,6 +281,8 @@ export async function createBlockedDate(data) {
   });
 }
 
+// [Breakdown 1.2.1] Implement service and availability setup
+// Backend: remove blocked date
 // Delete a blocked date
 export async function removeBlockedDate(id) {
   const blockedDateId = validateId(id);

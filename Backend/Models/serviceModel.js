@@ -1,6 +1,8 @@
 
 import { pool } from '../Config/db.js';
 
+// [Breakdown 1.2.1] Implement service and availability setup
+// Backend: SQL: list services
 // Get all services, including inactive services for admin
 export async function getAllServices() {
   const [rows] = await pool.query(
@@ -32,6 +34,8 @@ export async function getServiceById(id) {
   return rows[0] || null;
 }
 
+// [Breakdown 1.2.1] Implement service and availability setup
+// Backend: SQL: insert service
 // Create a new service
 export async function createService(data) {
   const [result] = await pool.query(
@@ -55,6 +59,8 @@ export async function createService(data) {
   return getServiceById(result.insertId);
 }
 
+// [Breakdown 1.2.1] Implement service and availability setup
+// Backend: SQL: update service
 // Update an existing service
 export async function updateService(id, data) {
   await pool.query(
@@ -86,6 +92,8 @@ export async function updateService(id, data) {
   return getServiceById(id);
 }
 
+// [Breakdown 1.2.1] Implement service and availability setup
+// Backend: SQL: set active flag
 // Activate or deactivate a service
 export async function updateServiceStatus(id, active) {
   await pool.query(
@@ -99,6 +107,8 @@ export async function updateServiceStatus(id, active) {
 
 // ================= BLOCKED DATES =================
 
+// [Breakdown 1.2.1] Implement service and availability setup
+// Backend: SQL: list blocked dates
 // Get blocked dates, optionally filtered by service
 export async function getBlockedDates(serviceId = null) {
   let sql = `
@@ -125,6 +135,8 @@ export async function getBlockedDates(serviceId = null) {
   return rows;
 }
 
+// [Breakdown 1.2.1] Implement service and availability setup
+// Backend: SQL: insert blocked date
 // Add a blocked date
 export async function createBlockedDate(data) {
   const [result] = await pool.query(
@@ -149,6 +161,8 @@ export async function createBlockedDate(data) {
   return rows[0] || null;
 }
 
+// [Breakdown 1.2.1] Implement service and availability setup
+// Backend: SQL: delete blocked date
 // Delete a blocked date
 export async function deleteBlockedDate(id) {
   const [result] = await pool.query(

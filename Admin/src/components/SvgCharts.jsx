@@ -1,4 +1,3 @@
-// Simpleng SVG charts (walang dagdag na npm package). May axis, labels at tooltip kapag hinover o pinindot.
 import { useState } from 'react';
 
 const W = 640;
@@ -7,7 +6,6 @@ const PAD = { top: 20, right: 16, bottom: 44, left: 48 };
 const INNER_W = W - PAD.left - PAD.right;
 const INNER_H = H - PAD.top - PAD.bottom;
 
-// Pumipili ng buong bilang na hakbang sa y-axis (1, 2, 5, 10, 20, 50...) na hindi lalampas sa 5 guhit
 function axisScale(max) {
   const m = Math.max(max, 1);
   for (let p = 1; ; p *= 10) {
@@ -60,7 +58,6 @@ function Axes({ top, step, yTitle }) {
   );
 }
 
-// data: [{ label, value, tip: ['Pamagat', 'detalye'] }]
 export function LineChart({ data, yTitle = 'Appointments', ariaLabel }) {
   const [active, setActive] = useState(null);
   const { step, top } = axisScale(Math.max(0, ...data.map((d) => d.value)));
@@ -110,7 +107,6 @@ export function LineChart({ data, yTitle = 'Appointments', ariaLabel }) {
   );
 }
 
-// data: [{ label, value, tip, highlight? }]
 export function BarChart({ data, yTitle = 'Appointments', ariaLabel }) {
   const [active, setActive] = useState(null);
   const { step, top } = axisScale(Math.max(0, ...data.map((d) => d.value)));

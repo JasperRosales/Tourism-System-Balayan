@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { getAppointmentSummary } from '../api.js';
 import AppointmentSummary from '../components/AppointmentSummary.jsx';
 import TrendsSection from '../components/TrendsSection.jsx';
+import SurveySummary from '../components/SurveySummary.jsx';
 import '../analytics.css';
 
 const PERIODS = [
@@ -149,9 +150,9 @@ export default function Analytics() {
           <AppointmentSummary summary={summary} period={period} />
         </div>
       )}
-
-      {/* 3.1.2: trend at service demand (may sariling period selector) */}
+      
       <TrendsSection />
+      <SurveySummary />   
     </div>
   );
 }

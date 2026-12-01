@@ -1870,6 +1870,7 @@ a { color: var(--red); font-weight: 600; text-decoration: none; }
     opacity: 1;
     transform: translateY(0) scale(1);
   }
+<<<<<<< Updated upstream
 
   .submit-row {
     align-items: stretch;
@@ -1890,4 +1891,6 @@ a { color: var(--red); font-weight: 600; text-decoration: none; }
 .sqr-list li:first-child { border-top: 0; }
 .sqr-grid > div > .card + .sqr-card { margin-top: 20px; }
 @media (max-width: 900px) { .sqr-grid { grid-template-columns: 1fr; } }
+=======
 }
+>>>>>>> Stashed changes

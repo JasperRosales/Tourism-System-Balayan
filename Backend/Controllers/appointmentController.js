@@ -1,4 +1,5 @@
 // Controllers: tumanggap ng request, tumawag sa Service, nagbalik ng response
+import { linkForAppointment } from '../Services/surveyLinkService.js';
 import * as S from '../Services/appointmentService.js';
 
 const fail = (res, e) => {
@@ -21,8 +22,16 @@ export const createAppointment = async (req, res) => {
 };
 
 export const getAppointment = async (req, res) => {
-  try { res.json(await S.getAppointment(req.params.reference)); } catch (e) { fail(res, e); }
+  try {
+    const data = await S.getAppointment(req.params.reference);
+    if (data.status === 'Completed') {
+      try { data.survey = await linkForAppointment(data.reference); }
+      catch (e) { console.error(e); }
+    }
+    res.json(data);
+  } catch (e) { fail(res, e); }
 };
+
 export const rescheduleAppointment = async (req, res) => {
   try { res.json(await S.rescheduleAppointment(req.params.reference, req.body || {})); } catch (e) { fail(res, e); }
 };

@@ -7,11 +7,13 @@ import appointmentRoute from './Routes/appointmentRoute.js';
 import adminRoute from './Routes/adminRoute.js';
 import surveySubmissionRoute from './Routes/surveySubmissionRoute.js';
 import surveyResponseRoute from './Routes/surveyResponseRoute.js';
+import surveyLinkRoute from './Routes/surveyLinkRoute.js';
 import { describeDbError } from './Utils/dbError.js';
 
 const REQUIRED_TABLES = [
-  'services', 'blocked_dates', 'appointments', 'appointment_history', 'admins', 'survey_responses',
+  'services', 'blocked_dates', 'appointments', 'appointment_history', 'admins', 'survey_responses', 'survey_links'
 ];
+
 
 if (!process.env.JWT_SECRET) {
   console.error('\n[ERROR] JWT_SECRET is missing in Backend/.env. Add it and restart.\n');
@@ -80,6 +82,7 @@ app.use('/api', appointmentRoute);
 app.use('/api/admin', adminRoute);
 app.use('/api/survey', surveySubmissionRoute);          // 2.2.1 submit
 app.use('/api/survey-responses', surveyResponseRoute);  // 2.2.2 manage
+app.use('/api/admin/survey-links', surveyLinkRoute);    // 2.1.1 QR
 
 app.use('/api', (_req, res) => {
   res.status(404).json({ message: 'API route not found.', error: 'API route not found.' });

@@ -110,3 +110,9 @@ export const createBlockedDate = (data) =>
 
 export const deleteBlockedDate = (id) =>
   request(`/admin/blocked-dates/${id}`, { method: 'DELETE' });
+
+// ================= SURVEY QR (2.1.1) =================
+export const getSurveyLinkOffice = () => request('/admin/survey-links/office');
+
+export const getSurveyLinkForAppointment = (reference) =>
+  request(`/admin/survey-links/appointments/${encodeURIComponent(reference)}`);

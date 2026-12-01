@@ -48,14 +48,28 @@ function Stepper({ step }) {
 }
 
 export default function App() {
-  const [view, setView] = useState('home');
+ const [view, setView] = useState(() => {
+  const path = window.location.pathname;
+
+  if (path === '/survey') return 'survey';
+  if (path === '/responses') return 'responses';
+
+  return 'home';
+});
   const [step, setStep] = useState(1);
   const [form, setForm] = useState(empty);
   const [result, setResult] = useState(null);
   const [trackRef, setTrackRef] = useState('');
   const [flash, setFlash] = useState('');
-  const goSurvey = () => setView('survey');
-  const goResponses = () => setView('responses');
+  const goSurvey = () => {
+  window.history.pushState({}, '', '/survey');
+  setView('survey');
+};
+
+const goResponses = () => {
+  window.history.pushState({}, '', '/responses');
+  setView('responses');
+};
 
   // Change browser tab title and icon
   useEffect(() => {
@@ -75,10 +89,31 @@ export default function App() {
     favicon.href = '/balayanlogo.png';
   }, [view]);
 
+  useEffect(() => {
+  const handlePopState = () => {
+    const path = window.location.pathname;
+
+    if (path === '/survey') {
+      setView('survey');
+    } else if (path === '/responses') {
+      setView('responses');
+    } else {
+      setView('home');
+    }
+  };
+
+  window.addEventListener('popstate', handlePopState);
+
+  return () => {
+    window.removeEventListener('popstate', handlePopState);
+  };
+}, []);
+
   // Navigate to homepage
   const goHome = () => {
-    setView('home');
-  };
+  window.history.pushState({}, '', '/');
+  setView('home');
+};
 
   // Navigate to appointment booking
   const goBook = (e) => {

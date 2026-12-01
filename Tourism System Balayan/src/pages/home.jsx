@@ -1,8 +1,20 @@
 // Landing page. Not mapped to a breakdown item; its buttons lead to Book (1.1.1) and Track (1.1.3).
 
+import { useEffect, useState } from 'react';
 import '../style.css';
+import { API_BASE } from '../Survey/api.js';
 
 export default function Home({ onBook, onTrack }) {
+  // 2.1.2: kinukuha ang office survey QR para ipakita sa "Scan Me" card
+  const [qr, setQr] = useState(null);
+
+  useEffect(() => {
+    fetch(`${API_BASE}/survey/access`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => d?.qr && setQr(d))
+      .catch(() => {});
+  }, []);
+
   return (
     <>
       {/* NAVIGATION */}
@@ -126,7 +138,18 @@ export default function Home({ onBook, onTrack }) {
 
         <div className="survey-qr">
           <h3>Scan Me</h3>
-          <p>Place your official survey QR code here.</p>
+          {qr ? (
+            <>
+              <img
+                src={qr.qr}
+                alt="Survey QR code"
+                style={{ width: '100%', maxWidth: 220, height: 'auto' }}
+              />
+              <p>Scan this QR code to answer our survey.</p>
+            </>
+          ) : (
+            <p>Loading survey QR code…</p>
+          )}
         </div>
       </section>
 

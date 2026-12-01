@@ -4,8 +4,14 @@ import Pill from './Pill.jsx';
 import { getAppointment, getAvailability, getSlots, rescheduleAppointment, cancelAppointment } from '../api.js';
 import { fmtTime, longDate, shortDate, monthKey } from '../utils.js';
 
+// [Breakdown 1.1.3] Implement appointment status tracking, rescheduling, and cancellation
+// Frontend: cancellation reasons (must match CANCEL_REASONS in the backend)
 const REASONS = ['Schedule conflict', 'No longer needed', 'Booked by mistake', 'Other'];
 
+// [Breakdown 1.1.3] Implement appointment status tracking, rescheduling, and cancellation
+// Frontend: reschedule and cancel screen with success/error feedback
+// [Breakdown 1.1.2] Implement appointment availability checking
+// Frontend: reuses calendar + slots to pick a valid new schedule
 export default function Change({ reference, onBack, onDone }) {
   const [appt, setAppt] = useState(null);
   const [loadError, setLoadError] = useState('');
@@ -37,6 +43,8 @@ export default function Change({ reference, onBack, onDone }) {
     getSlots(appt.serviceId, date).then((r) => setSlots(r.slots)).catch(() => setSlots([]));
   }, [appt, date]);
 
+  // [Breakdown 1.1.3] Implement appointment status tracking, rescheduling, and cancellation
+  // Frontend: submit new date/time
   const reschedule = async () => {
     if (!date || !time) return setError('Choose a new date and time.');
     setBusy('r'); setError('');
@@ -46,6 +54,8 @@ export default function Change({ reference, onBack, onDone }) {
     } catch (e) { setError(e.message); setBusy(''); }
   };
 
+  // [Breakdown 1.1.3] Implement appointment status tracking, rescheduling, and cancellation
+  // Frontend: submit cancellation with reason
   const cancel = async () => {
     if (!cReason) return setCError('Select a reason for cancelling.');
     if (!window.confirm('Cancel this appointment? This cannot be undone.')) return;

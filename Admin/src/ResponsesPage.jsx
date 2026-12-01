@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { CLIENT_TYPES, SCALE, SQD } from "../shared/surveyData.js";
-import { API_BASE } from "../shared/api.js";
+import { CLIENT_TYPES, SCALE, SQD } from "./surveyData.js";
+import { API_BASE } from "./config.js";
 
 // 2.2.2 Implement survey response management (Frontend)
 // List + filters (date, service, client type), detail view, CSV export,

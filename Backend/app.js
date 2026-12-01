@@ -9,6 +9,7 @@ import surveySubmissionRoute from './Routes/surveySubmissionRoute.js';
 import surveyResponseRoute from './Routes/surveyResponseRoute.js';
 import surveyLinkRoute from './Routes/surveyLinkRoute.js';
 import { describeDbError } from './Utils/dbError.js';
+import analyticsRoute from './Routes/analyticsRoute.js';
 
 const REQUIRED_TABLES = [
   'services', 'blocked_dates', 'appointments', 'appointment_history', 'admins', 'survey_responses', 'survey_links'
@@ -80,6 +81,7 @@ app.get('/api/health/db', async (_req, res) => {
 
 app.use('/api', appointmentRoute);
 app.use('/api/admin', adminRoute);
+app.use('/api/admin/analytics', analyticsRoute);  
 app.use('/api/survey', surveySubmissionRoute);          // 2.2.1 submit
 app.use('/api/survey-responses', surveyResponseRoute);  // 2.2.2 manage
 app.use('/api/admin/survey-links', surveyLinkRoute);    // 2.1.1 QR
@@ -97,7 +99,8 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ message: 'Internal server error.', error: 'Internal server error.' });
 });
 
-app.listen(port, async () => {
+// On Vercel the platform runs the app itself (serverless), so we only export it.
+if (!process.env.VERCEL) app.listen(port, async () => {
   console.log(`Listening on port ${port}`);
   try {
     const { missingTables, activeAdminAccounts } = await checkDatabase();
@@ -108,3 +111,5 @@ app.listen(port, async () => {
     console.error(`[WARNING] ${describeDbError(e)?.message || e.message}`);
   }
 });
+
+export default app;

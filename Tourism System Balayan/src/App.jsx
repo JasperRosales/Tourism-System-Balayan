@@ -1,12 +1,10 @@
-
 import { useState, useEffect } from 'react';
-
 import AppointmentForm from './Components/Appointment.jsx';
 import Review from './Components/Review.jsx';
 import Confirmation from './Components/Confirmation.jsx';
 import Track from './Components/Track.jsx';
 import Change from './Components/Change.jsx';
-import Home from './Components/Home.jsx';
+import Home from './pages/home.jsx';
 import SurveyForm from './Survey/SurveyForm.jsx';
 import ResponsesPage from './Survey/ResponsesPage.jsx';
 import './Survey/survey.css';
@@ -23,6 +21,7 @@ const empty = {
   mobile: '',
 };
 
+// Appointment progress indicator
 function Stepper({ step }) {
   const items = ['Details', 'Review', 'Confirmation'];
 
@@ -34,8 +33,8 @@ function Stepper({ step }) {
           step > n || step === 3
             ? 'done'
             : step === n
-              ? 'current'
-              : '';
+            ? 'current'
+            : '';
 
         return (
           <li key={label} className={state}>
@@ -48,30 +47,23 @@ function Stepper({ step }) {
 }
 
 export default function App() {
- const [view, setView] = useState(() => {
-  const path = window.location.pathname;
+  // Open survey automatically when QR link is scanned.
+  const [view, setView] = useState(() => {
+    const path = window.location.pathname.replace(/\/+$/, '');
+    const hash = window.location.hash;
 
-  if (path === '/survey') return 'survey';
-  if (path === '/responses') return 'responses';
+    return path === '/survey' || hash === '#survey'
+      ? 'survey'
+      : 'home';
+  });
 
-  return 'home';
-});
   const [step, setStep] = useState(1);
   const [form, setForm] = useState(empty);
   const [result, setResult] = useState(null);
   const [trackRef, setTrackRef] = useState('');
   const [flash, setFlash] = useState('');
-  const goSurvey = () => {
-  window.history.pushState({}, '', '/survey');
-  setView('survey');
-};
 
-const goResponses = () => {
-  window.history.pushState({}, '', '/responses');
-  setView('responses');
-};
-
-  // Change browser tab title and icon
+  // Update page title and favicon.
   useEffect(() => {
     document.title =
       view === 'home'
@@ -89,334 +81,212 @@ const goResponses = () => {
     favicon.href = '/balayanlogo.png';
   }, [view]);
 
-  useEffect(() => {
-  const handlePopState = () => {
-    const path = window.location.pathname;
-
-    if (path === '/survey') {
-      setView('survey');
-    } else if (path === '/responses') {
-      setView('responses');
-    } else {
-      setView('home');
-    }
-  };
-
-  window.addEventListener('popstate', handlePopState);
-
-  return () => {
-    window.removeEventListener('popstate', handlePopState);
-  };
-}, []);
-
-  // Navigate to homepage
+  // Navigate to homepage.
   const goHome = () => {
-  window.history.pushState({}, '', '/');
-  setView('home');
-};
+    window.history.replaceState(null, '', '/');
+    setView('home');
+  };
 
-  // Navigate to appointment booking
-  const goBook = (e) => {
+  // Open Survey.
+  const goSurvey = (e) => {
     e?.preventDefault();
-    setView('book');
+
+    // Preserve token when opened through a QR survey URL.
+    if (!window.location.search.includes('token=')) {
+      window.history.replaceState(null, '', '/#survey');
+    }
+
+    setView('survey');
+  };
+
+  // Open Survey Responses.
+  const goResponses = () => {
+    setView('responses');
+  };
+
+  // Restart appointment.
+  const restart = () => {
+    setForm(empty);
+    setResult(null);
     setStep(1);
   };
 
-  // Navigate to tracking
+  // Open Track Appointment.
   const goTrack = (ref = '', message = '') => {
     setTrackRef(ref);
     setFlash(message);
     setView('track');
   };
 
-  // Restart appointment
-  const restart = () => {
-    setForm({ ...empty });
-    setResult(null);
-    setStep(1);
+  // Open Book Appointment.
+  const goBook = (e) => {
+    e?.preventDefault();
     setView('book');
   };
 
   return (
     <>
-      {/* HOMEPAGE */}
+      {/* LANDING PAGE */}
       {view === 'home' && (
         <Home
           onBook={goBook}
           onTrack={() => goTrack()}
           onSurvey={goSurvey}
-          onResponses={goResponses}
         />
       )}
 
-      {/* APPOINTMENT BOOKING */}
+      {/* NAVIGATION */}
+      {view !== 'home' && (
+        <header className="topbar">
+          <div
+            className="brand"
+            onClick={goHome}
+            style={{ cursor: 'pointer' }}
+          >
+            <img
+              src="/balayanlogo.png"
+              alt="Visit Balayan logo"
+              className="logo"
+            />
 
-      {/* SURVEY AND SURVEY RESPONSES */}
-{(view === 'survey' || view === 'responses') && (
-  <>
-    <header className="topbar">
-      <div className="brand">
-        <img
-          src="/balayanlogo.png"
-          alt="Visit Balayan logo"
-          className="logo"
-        />
-        <div>
-          <strong>Visit Balayan</strong>
-          <small>Tourism Office of Balayan</small>
-        </div>
-      </div>
-
-      <nav aria-label="Main navigation">
-        <a
-          href="#home"
-          onClick={(e) => {
-            e.preventDefault();
-            goHome();
-          }}
-        >
-          Home
-        </a>
-
-        <a
-          href="#survey"
-          className={view === 'survey' ? 'active' : ''}
-          onClick={(e) => {
-            e.preventDefault();
-            goSurvey();
-          }}
-        >
-          Survey
-        </a>
-
-        <a
-          href="#responses"
-          className={view === 'responses' ? 'active' : ''}
-          onClick={(e) => {
-            e.preventDefault();
-            goResponses();
-          }}
-        >
-          Responses
-        </a>
-
-        <button className="btn primary" onClick={goBook}>
-          Book an Appointment
-        </button>
-      </nav>
-    </header>
-
-    <div className="csm-page">
-      {view === 'survey' ? (
-        <SurveyForm />
-      ) : (
-        <ResponsesPage />
-      )}
-    </div>
-  </>
-)}
-
-      {view === 'book' && (
-        <>
-          <header className="topbar">
-            <div className="brand">
-              <img
-                src="/balayanlogo.png"
-                alt="Visit Balayan logo"
-                className="logo"
-              />
-              <div>
-                <strong>Visit Balayan</strong>
-                <small>Tourism Office of Balayan</small>
-              </div>
+            <div>
+              <strong>Visit Balayan</strong>
+              <small>Tourism Office of Balayan</small>
             </div>
+          </div>
 
-            <nav>
-              <a
-                href="#home"
-                onClick={(e) => {
-                  e.preventDefault();
-                  goHome();
-                }}
-              >
-                Home
-              </a>
+          <nav>
+            <a href="/" onClick={(e) => {
+              e.preventDefault();
+              goHome();
+            }}>
+              Home
+            </a>
 
-              <a href="#book" className="active">
-                Book appointment
-              </a>
+            <a
+              className={view === 'survey' ? 'active' : ''}
+              href="/#survey"
+              onClick={goSurvey}
+            >
+              Survey
+            </a>
 
-              <a
-                href="#track"
-                onClick={(e) => {
-                  e.preventDefault();
-                  goTrack();
-                }}
-              >
-                Track appointment
-              </a>
-            </nav>
-          </header>
+            <a
+              className={view === 'book' ? 'active' : ''}
+              href="#book"
+              onClick={goBook}
+            >
+              Book Appointment
+            </a>
 
-          <main className={step === 3 ? 'narrow' : ''}>
-            {step !== 3 && (
-              <>
-                <h1>
-                  {step === 1
-                    ? 'Book your appointment'
-                    : 'Review your appointment'}
-                </h1>
+            <a
+              className={
+                view === 'track' || view === 'change'
+                  ? 'active'
+                  : ''
+              }
+              href="#track"
+              onClick={(e) => {
+                e.preventDefault();
+                goTrack();
+              }}
+            >
+              Track Appointment
+            </a>
+          </nav>
+        </header>
+      )}
 
-                <p className="sub">
-                  {step === 1
-                    ? 'Choose your visitor type and tell us when and why you would like to visit.'
-                    : 'Please check everything below. You can still make changes before you submit.'}
-                </p>
-              </>
-            )}
+      {/* SURVEY */}
+      {view === 'survey' && (
+        <div className="csm-page">
+          <SurveyForm onBack={goHome} />
+        </div>
+      )}
 
-            <Stepper step={step} />
-
-            {step === 1 && (
-              <AppointmentForm
-                form={form}
-                setForm={setForm}
-                onNext={() => setStep(2)}
-              />
-            )}
-
-            {step === 2 && (
-              <Review
-                form={form}
-                onEdit={() => setStep(1)}
-                onDone={(r) => {
-                  setResult(r);
-                  setStep(3);
-                }}
-              />
-            )}
-
-            {step === 3 && (
-              <Confirmation
-                form={form}
-                result={result}
-                onNew={restart}
-                onTrack={(ref) => goTrack(ref)}
-              />
-            )}
-          </main>
-        </>
+      {/* SURVEY RESPONSES */}
+      {view === 'responses' && (
+        <div className="csm-page">
+          <ResponsesPage />
+        </div>
       )}
 
       {/* TRACK APPOINTMENT */}
       {view === 'track' && (
-        <>
-          <header className="topbar">
-            <div className="brand">
-              <img
-                src="/balayanlogo.png"
-                alt="Visit Balayan logo"
-                className="logo"
-              />
-              <div>
-                <strong>Visit Balayan</strong>
-                <small>Tourism Office of Balayan</small>
-              </div>
-            </div>
-
-            <nav>
-              <a
-                href="#home"
-                onClick={(e) => {
-                  e.preventDefault();
-                  goHome();
-                }}
-              >
-                Home
-              </a>
-
-              <a
-                href="#book"
-                onClick={goBook}
-              >
-                Book appointment
-              </a>
-
-              <a href="#track" className="active">
-                Track appointment
-              </a>
-            </nav>
-          </header>
-
-          <main>
-            <Track
-              key={trackRef}
-              initialRef={trackRef}
-              flash={flash}
-              onChange={(ref) => {
-                setTrackRef(ref);
-                setFlash('');
-                setView('change');
-              }}
-            />
-          </main>
-        </>
+        <main>
+          <Track
+            key={trackRef}
+            initialRef={trackRef}
+            flash={flash}
+            onChange={(ref) => {
+              setTrackRef(ref);
+              setFlash('');
+              setView('change');
+            }}
+          />
+        </main>
       )}
 
       {/* CHANGE / RESCHEDULE APPOINTMENT */}
       {view === 'change' && (
-        <>
-          <header className="topbar">
-            <div className="brand">
-              <img
-                src="/balayanlogo.png"
-                alt="Visit Balayan logo"
-                className="logo"
-              />
-              <div>
-                <strong>Visit Balayan</strong>
-                <small>Tourism Office of Balayan</small>
-              </div>
-            </div>
+        <main>
+          <Change
+            reference={trackRef}
+            onBack={() => goTrack(trackRef)}
+            onDone={(message) => goTrack(trackRef, message)}
+          />
+        </main>
+      )}
 
-            <nav>
-              <a
-                href="#home"
-                onClick={(e) => {
-                  e.preventDefault();
-                  goHome();
-                }}
-              >
-                Home
-              </a>
+      {/* BOOK APPOINTMENT */}
+      {view === 'book' && (
+        <main className={step === 3 ? 'narrow' : ''}>
+          {step !== 3 && (
+            <>
+              <h1>
+                {step === 1
+                  ? 'Book your appointment'
+                  : 'Review your appointment'}
+              </h1>
 
-              <a
-                href="#book"
-                onClick={goBook}
-              >
-                Book appointment
-              </a>
+              <p className="sub">
+                {step === 1
+                  ? 'Choose your visitor type and tell us when and why you would like to visit.'
+                  : 'Please check everything below. You can still make changes before you submit.'}
+              </p>
+            </>
+          )}
 
-              <a
-                href="#track"
-                onClick={(e) => {
-                  e.preventDefault();
-                  goTrack(trackRef);
-                }}
-              >
-                Track appointment
-              </a>
-            </nav>
-          </header>
+          <Stepper step={step} />
 
-          <main>
-            <Change
-              reference={trackRef}
-              onBack={() => goTrack(trackRef)}
-              onDone={(message) => goTrack(trackRef, message)}
+          {step === 1 && (
+            <AppointmentForm
+              form={form}
+              setForm={setForm}
+              onNext={() => setStep(2)}
             />
-          </main>
-        </>
+          )}
+
+          {step === 2 && (
+            <Review
+              form={form}
+              onEdit={() => setStep(1)}
+              onDone={(r) => {
+                setResult(r);
+                setStep(3);
+              }}
+            />
+          )}
+
+          {step === 3 && (
+            <Confirmation
+              form={form}
+              result={result}
+              onNew={restart}
+              onTrack={(ref) => goTrack(ref)}
+            />
+          )}
+        </main>
       )}
     </>
   );

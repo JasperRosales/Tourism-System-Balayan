@@ -21,8 +21,8 @@
 }
 .csm-page a { color: inherit; text-decoration: none; }
 .csm-page .container { max-width: 1000px; margin: 0 auto; padding: 0 24px; }
-.csm-page /* NAVBAR */
-.navbar { background: #fff; border-bottom: 1px solid var(--line); }
+/* NAVBAR */
+.csm-page .navbar { background: #fff; border-bottom: 1px solid var(--line); }
 .csm-page .navbar-inner {
   max-width: 1000px;
   margin: 0 auto;
@@ -46,8 +46,8 @@
   padding-top: 3px;
 }
 .csm-page .nav-links a.active { color: var(--blue); border-bottom-color: var(--blue); }
-.csm-page /* BUTTONS */
-.btn {
+/* BUTTONS */
+.csm-page .btn {
   display: inline-block;
   padding: 11px 20px;
   font: inherit;
@@ -64,15 +64,15 @@
   outline: 3px solid var(--blue);
   outline-offset: 2px;
 }
-.csm-page /* HERO */
-.hero { background: var(--blue-soft); padding: 24px 0 40px; margin-bottom: 36px; }
-.csm-page .eyebrow { margin: 0 0 18px; font-size: 9px; font-weight: 600; color: var(--blue); letter-spacing: 0.02em; }
+/* HERO */
+.csm-page .hero { background: var(--blue-soft); padding: 24px 0 40px; margin-bottom: 36px; }
+.csm-page .eyebrow { margin: 0 0 18px; font-size: 11px; font-weight: 600; color: var(--blue); letter-spacing: 0.02em; }
 .csm-page .hero h1 { margin: 0 0 14px; font-size: 34px; line-height: 1.15; }
 .csm-page .hero h3 { margin: 0 0 12px; font-size: 15px; font-weight: 600; }
 .csm-page .hero-text { margin: 0 0 14px; max-width: 840px; color: var(--muted); font-size: 12px; }
 .csm-page .hero-note { margin: 0; font-size: 11px; font-weight: 500; }
-.csm-page /* CARDS */
-.card {
+/* CARDS */
+.csm-page .card {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -91,12 +91,12 @@
   border-radius: 6px;
   font-size: 11.5px;
 }
-.csm-page /* FIELDS */
-.field { margin-bottom: 20px; }
+/* FIELDS */
+.csm-page .field { margin-bottom: 20px; }
 .csm-page .label { display: block; margin-bottom: 8px; font-size: 11px; font-weight: 500; }
 .csm-page .question { margin: 0 0 12px; font-size: 12px; font-weight: 600; }
 .csm-page .question b { margin-right: 4px; }
-.csm-page .hint { margin: 8px 0 0; font-size: 9.5px; color: var(--blue); }
+.csm-page .hint { margin: 8px 0 0; font-size: 11px; color: var(--blue); }
 .csm-page .input {
   width: 100%;
   height: 36px;
@@ -118,8 +118,8 @@
 .csm-page .row-client .radio-box:nth-child(3) { flex: 2; }
 .csm-page .row-client .radio-box { flex: 1; }
 .csm-page .row-sex .radio-box { flex: 1; }
-.csm-page /* RADIO BOXES */
-.radio-box {
+/* RADIO BOXES */
+.csm-page .radio-box {
   position: relative;
   display: flex;
   align-items: center;
@@ -144,16 +144,16 @@
 .csm-page .radio-box.is-checked { border-color: var(--blue); background: var(--blue-soft); }
 .csm-page .radio-box.is-checked .radio-dot { border-color: var(--blue); box-shadow: inset 0 0 0 3px #fff; background: var(--blue); }
 .csm-page .radio-box:has(input:focus-visible) { outline: 3px solid var(--blue); outline-offset: 2px; }
-.csm-page /* RATINGS TABLE */
-.table-wrap { overflow-x: auto; margin-top: 14px; border: 1px solid var(--line); border-radius: 6px; }
+/* RATINGS TABLE */
+.csm-page .table-wrap { overflow-x: auto; margin-top: 14px; border: 1px solid var(--line); border-radius: 6px; }
 .csm-page .ratings { width: 100%; min-width: 720px; border-collapse: collapse; }
-.csm-page .ratings thead th { background: var(--head); padding: 14px 8px; font-size: 8.5px; font-weight: 600; text-align: center; }
+.csm-page .ratings thead th { background: var(--head); padding: 14px 8px; font-size: 10.5px; font-weight: 600; text-align: center; }
 .csm-page .ratings .th-exp { text-align: left; font-size: 11px; padding-left: 14px; }
 .csm-page .th-scale span { display: block; }
 .csm-page .th-scale { width: 9%; }
 .csm-page .ratings tbody tr:nth-child(even) { background: var(--stripe); }
 .csm-page .ratings tbody td { padding: 14px 8px; border-top: 1px solid var(--line); vertical-align: middle; }
-.csm-page .sqd-id { width: 7%; padding-left: 14px !important; font-size: 9px; font-weight: 700; color: var(--blue); }
+.csm-page .sqd-id { width: 7%; padding-left: 14px !important; font-size: 11px; font-weight: 700; color: var(--blue); }
 .csm-page .sqd-text { width: 29%; font-size: 10px; }
 .csm-page .sqd-cell { text-align: center; }
 .csm-page .round {
@@ -169,8 +169,8 @@
 }
 .csm-page .round:checked { border-color: var(--blue); background: var(--blue); box-shadow: inset 0 0 0 3px #fff; }
 .csm-page .round:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
-.csm-page /* SUBMIT + SUCCESS */
-.submit-row { display: flex; align-items: center; gap: 18px; margin-top: 18px; }
+/* SUBMIT + SUCCESS */
+.csm-page .submit-row { display: flex; align-items: center; gap: 18px; margin-top: 18px; }
 .csm-page .submit-row .muted { margin: 0; }
 .csm-page .success {
   margin-bottom: 16px;
@@ -181,8 +181,8 @@
   color: #1c5b34;
   font-weight: 500;
 }
-.csm-page /* FOOTER */
-.footer { margin-top: 40px; padding: 28px 0 18px; background: var(--navy); color: #fff; }
+/* FOOTER */
+.csm-page .footer { margin-top: 40px; padding: 28px 0 18px; background: var(--navy); color: #fff; }
 .csm-page .footer-top { display: flex; justify-content: space-between; gap: 32px; padding-bottom: 22px; border-bottom: 1px solid rgba(255, 255, 255, 0.15); }
 .csm-page .footer-brand { font-size: 18px; }
 .csm-page .footer p { margin: 6px 0 0; font-size: 9px; color: #c3cde0; }
@@ -190,21 +190,21 @@
 .csm-page .explore-label { display: block; margin-bottom: 10px; font-size: 7px; font-weight: 600; }
 .csm-page .footer-explore nav { display: flex; gap: 14px; font-size: 9px; }
 .csm-page .footer-bottom { display: flex; justify-content: space-between; gap: 16px; padding-top: 16px; font-size: 8px; color: #c3cde0; }
-.csm-page /* RESPONSIVE */
+/* RESPONSIVE */
 @media (max-width: 760px) {
-  .navbar-inner { height: auto; flex-wrap: wrap; padding: 12px 16px; }
-  .nav-links { order: 3; width: 100%; margin: 0; gap: 20px; height: 40px; }
-  .btn-dark { padding: 10px 16px; }
-  .container { padding: 0 16px; }
-  .hero h1 { font-size: 27px; }
-  .grid-3, .grid-2, .grid-choice { grid-template-columns: 1fr; }
-  .row-client { flex-direction: column; }
-  .submit-row { flex-direction: column; align-items: flex-start; }
-  .footer-top, .footer-bottom { flex-direction: column; }
-  .footer-explore { margin-right: 0; }
+.csm-page .navbar-inner { height: auto; flex-wrap: wrap; padding: 12px 16px; }
+.csm-page .nav-links { order: 3; width: 100%; margin: 0; gap: 20px; height: 40px; }
+.csm-page .btn-dark { padding: 10px 16px; }
+.csm-page .container { padding: 0 16px; }
+.csm-page .hero h1 { font-size: 27px; }
+.csm-page .grid-3, .csm-page .grid-2, .csm-page .grid-choice { grid-template-columns: 1fr; }
+.csm-page .row-client { flex-direction: column; }
+.csm-page .submit-row { flex-direction: column; align-items: flex-start; }
+.csm-page .footer-top, .csm-page .footer-bottom { flex-direction: column; }
+.csm-page .footer-explore { margin-right: 0; }
 }
-.csm-page /* 2.2.2 SURVEY RESPONSE MANAGEMENT */
-.filters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+/* 2.2.2 SURVEY RESPONSE MANAGEMENT */
+.csm-page .filters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 .csm-page .btn-light { background: #fff; color: var(--navy); border: 1px solid var(--line); padding: 10px 22px; }
 .csm-page .btn-sm { padding: 6px 16px; font-size: 11px; }
 .csm-page .btn:disabled { opacity: 0.5; cursor: not-allowed; filter: none; }
@@ -221,17 +221,19 @@
 .csm-page .detail-label { margin-top: 18px; }
 
 
-@media (max-width: 720px) {.csm-page .filters, .csm-page .detail-grid { grid-template-columns: 1fr 1fr; }
+@media (max-width: 720px) {
+.csm-page .filters, .csm-page .detail-grid { grid-template-columns: 1fr 1fr; }
 .csm-page .push-right { margin-left: 0; }
 .csm-page .submit-row { flex-wrap: wrap; }
 
 }
 
-@media (max-width: 480px) {.csm-page .filters, .csm-page .detail-grid { grid-template-columns: 1fr; }
+@media (max-width: 480px) {
+.csm-page .filters, .csm-page .detail-grid { grid-template-columns: 1fr; }
 
 }
-.csm-page /* 2.2.1 FORM VALIDATION + MOBILE */
-.req { color: #b42318; }
+/* 2.2.1 FORM VALIDATION + MOBILE */
+.csm-page .req { color: #b42318; }
 .csm-page .field-error { margin: 6px 0 0; font-size: 10.5px; font-weight: 500; color: #b42318; }
 .csm-page .error-banner { margin-bottom: 16px; padding: 12px 16px; border-radius: 6px; background: #fef3f2; border: 1px solid #fda29b; color: #b42318; font-size: 12px; }
 .csm-page .radio-box.is-disabled { opacity: 0.55; cursor: not-allowed; }
@@ -245,10 +247,51 @@
 .csm-page .sqd-card[data-invalid="true"] { border-color: #b42318; background: #fef3f2; }
 .csm-page .sqd-card .question { font-size: 12px; }
 
-@media (max-width: 760px) {.csm-page .ratings-desktop { display: none; }
+@media (max-width: 760px) {
+.csm-page .ratings-desktop { display: none; }
 .csm-page .ratings-mobile { display: block; }
 .csm-page .input { font-size: 16px; }
  /* prevents iOS zoom on focus */
 }
 .csm-page .gate { max-width: 420px; margin: 40px auto; }
 
+/* =====================================================================
+   ALIGNMENT FIXES
+   The booking site's style.css defines global rules for .hero, .field,
+   .row, input, etc. These overrides keep the survey aligned and make
+   sure those global rules never change its layout. Colors, fonts and
+   the overall design are unchanged.
+   ===================================================================== */
+
+/* Page container: keep bottom spacing (global `main` padding is overridden) */
+.csm-page main.container { padding-bottom: 60px; }
+
+/* Hero: neutralize the landing-page hero (grid, 540px min-height) */
+.csm-page .hero { display: block; min-height: 0; text-align: left; }
+.csm-page .hero h1 { letter-spacing: 0; }
+
+/* Fields: left aligned, consistent spacing */
+.csm-page .field { margin-top: 0; font-size: inherit; font-weight: 400; text-align: left; }
+.csm-page .grid-3, .csm-page .grid-2 { align-items: start; }
+.csm-page .card .row { justify-content: flex-start; align-items: stretch; margin-bottom: 0; }
+
+/* Text inputs: remove the global margin-top so labels and inputs line up */
+.csm-page .input { margin: 0; display: block; }
+.csm-page .textarea { height: 96px; }
+
+/* Radio options: dot on the left, text left-aligned beside it */
+.csm-page .radio-box {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  font-weight: 500;
+}
+.csm-page .radio-box input { width: 100%; height: 100%; padding: 0; margin: 0; }
+.csm-page .radio-box > span:last-child { flex: 1; text-align: left; }
+.csm-page .stack, .csm-page .grid-choice { align-items: stretch; }
+
+/* Ratings table: keep circles centered in their cells */
+.csm-page .round { display: inline-block; padding: 0; margin: 0; }
+.csm-page .sqd-cell { text-align: center; }
+.csm-page .sqd-text, .csm-page .ratings tbody td { text-align: left; }
+.csm-page .sqd-cell { text-align: center !important; }

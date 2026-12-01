@@ -1,3 +1,4 @@
+// Date/time formatting helpers shared by the booking (1.1.1, 1.1.2) and tracking (1.1.3) screens.
 export const pad = (n) => String(n).padStart(2, '0');
 export const monthKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
 const parse = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };

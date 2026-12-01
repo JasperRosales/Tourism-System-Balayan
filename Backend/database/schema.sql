@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS appointments (
   full_name VARCHAR(120) NOT NULL,
   email VARCHAR(120) NULL,
   mobile VARCHAR(20) NOT NULL,
-  status ENUM('Pending','Confirmed','Rescheduled','Declined','Cancelled','Completed') NOT NULL DEFAULT 'Pending',
+  status ENUM('Pending','Confirmed','Rescheduled','Declined','Cancelled','Completed','No-show') NOT NULL DEFAULT 'Pending',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_slot (service_id, date, time),
   FOREIGN KEY (service_id) REFERENCES services(id)
@@ -43,7 +43,7 @@ CREATE TABLE IF NOT EXISTS appointments (
 CREATE TABLE IF NOT EXISTS appointment_history (
   id INT AUTO_INCREMENT PRIMARY KEY,
   appointment_id INT NOT NULL,
-  status ENUM('Pending','Confirmed','Rescheduled','Declined','Cancelled','Completed') NOT NULL,
+  status ENUM('Pending','Confirmed','Rescheduled','Declined','Cancelled','Completed','No-show') NOT NULL,
   title VARCHAR(80) NOT NULL,
   remarks TEXT NULL,
   actor VARCHAR(40) NOT NULL DEFAULT 'Client',   -- 'Client' or 'Tourism Office'

@@ -1,3 +1,4 @@
+// Personnel controllers. Auth -> authService; services -> serviceService; appointment status changes -> appointmentService.
 
 import * as Auth from '../Services/authService.js';
 import * as Service from '../Services/serviceService.js';
@@ -15,6 +16,8 @@ const fail = (res, e) => {
 
 // ================= ADMIN AUTHENTICATION =================
 
+// [Breakdown 1.3.1] Implement personnel authentication and role-based access
+// Backend: personnel login handler
 export const login = async (req, res) => {
   try {
     res.json(await Auth.login(req.body.username, req.body.password));
@@ -23,10 +26,14 @@ export const login = async (req, res) => {
   }
 };
 
+// [Breakdown 1.3.1] Implement personnel authentication and role-based access
+// Backend: returns the logged-in personnel from the verified token
 export const me = (req, res) => res.json({ admin: req.admin });
 
 // ================= SERVICE MANAGEMENT =================
 
+// [Breakdown 1.2.1] Implement service and availability setup
+// Backend: list services
 // Get all services, including inactive
 export const getAllServices = async (_req, res) => {
   try {
@@ -36,6 +43,8 @@ export const getAllServices = async (_req, res) => {
   }
 };
 
+// [Breakdown 1.2.1] Implement service and availability setup
+// Backend: create service
 // Add a new service
 export const createService = async (req, res) => {
   try {
@@ -49,6 +58,8 @@ export const createService = async (req, res) => {
   }
 };
 
+// [Breakdown 1.2.1] Implement service and availability setup
+// Backend: update service
 // Update service details
 export const updateService = async (req, res) => {
   try {
@@ -66,6 +77,9 @@ export const updateService = async (req, res) => {
   }
 };
 
+// [Breakdown 1.2.1] Implement service and availability setup
+// Backend: deactivate / reactivate service
+// TODO [Breakdown 1.2.1]: warn (or block) when deactivating a service that still has upcoming Pending/Confirmed appointments.
 // Activate or deactivate a service
 export const changeServiceStatus = async (req, res) => {
   try {
@@ -85,6 +99,8 @@ export const changeServiceStatus = async (req, res) => {
 
 // ================= BLOCKED DATE MANAGEMENT =================
 
+// [Breakdown 1.2.1] Implement service and availability setup
+// Backend: list blocked dates
 // Get blocked dates
 export const getBlockedDates = async (req, res) => {
   try {
@@ -96,6 +112,8 @@ export const getBlockedDates = async (req, res) => {
   }
 };
 
+// [Breakdown 1.2.1] Implement service and availability setup
+// Backend: create blocked date
 // Add a blocked date
 export const createBlockedDate = async (req, res) => {
   try {
@@ -110,6 +128,8 @@ export const createBlockedDate = async (req, res) => {
   }
 };
 
+// [Breakdown 1.2.1] Implement service and availability setup
+// Backend: remove blocked date
 // Delete a blocked date
 export const deleteBlockedDate = async (req, res) => {
   try {
@@ -122,6 +142,10 @@ export const deleteBlockedDate = async (req, res) => {
 
 // ================= APPOINTMENT MANAGEMENT =================
 
+// [Breakdown 1.2.2] Implement appointment review, approval, and confirmation
+// Backend: list appointment requests (status/date filters)
+// [Breakdown 1.2.3] Implement appointment schedule monitoring
+// Backend: also used by the schedule views
 export const getAppointments = async (req, res) => {
   try {
     const appointments = await Appointment.listAppointments({
@@ -136,6 +160,9 @@ export const getAppointments = async (req, res) => {
 };
 
 
+// [Breakdown 1.2.2] Implement appointment review, approval, and confirmation
+// Backend: confirm request
+// TODO [Breakdown 1.2.2]: pass req.admin (id/name) into the service so each status change records WHICH personnel made it, not just "Tourism Office".
 export const confirmAppointment = async (req, res) => {
   try {
     const result = await AppointmentService.confirmAppointment(
@@ -148,6 +175,9 @@ export const confirmAppointment = async (req, res) => {
   }
 };
 
+// [Breakdown 1.2.2] Implement appointment review, approval, and confirmation
+// Backend: decline request with required remarks
+// TODO [Breakdown 1.2.2]: also record the acting personnel (req.admin) here.
 export const declineAppointment = async (req, res) => {
   try {
     const result = await AppointmentService.declineAppointment(
@@ -161,3 +191,17 @@ export const declineAppointment = async (req, res) => {
   }
 };
 
+// [Breakdown 1.2.3] Implement appointment schedule monitoring
+// Backend: mark appointment as Completed / No-show
+// UPDATE APPOINTMENT OUTCOME
+export const updateAppointmentOutcome = async (req, res) => {
+  try {
+    const result = await AppointmentService.updateAppointmentOutcome(
+      req.params.reference,
+      req.body.outcome
+    );
+    res.json(result);
+  } catch (e) {
+    fail(res, e);
+  }
+};

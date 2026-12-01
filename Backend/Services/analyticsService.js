@@ -1,6 +1,7 @@
 import * as M from '../Models/analyticsModel.js';
 import { HttpError } from './appointmentService.js';
 
+
 export const SUMMARY_STATUSES = [
   'Pending', 'Confirmed', 'Declined', 'Cancelled', 'Completed', 'No-show', 'Rescheduled',
 ];
@@ -21,6 +22,7 @@ function parseDate(value) {
   return real ? date : null;
 }
 
+
 export function getRanges(dateStr) {
   const date = parseDate(dateStr);
   if (!date) throw new HttpError(400, 'Invalid date. Use the format YYYY-MM-DD.');
@@ -39,7 +41,6 @@ export function getRanges(dateStr) {
     monthly: { from: toIso(new Date(Date.UTC(y, m, 1))), to: toIso(new Date(Date.UTC(y, m + 1, 0))) },
   };
 }
-
 
 export function buildPeriod(range, rows) {
   const counts = Object.fromEntries(SUMMARY_STATUSES.map((s) => [s, 0]));
@@ -72,8 +73,9 @@ export async function getAppointmentSummary(dateInput) {
 
 
 export const DEMAND_EXCLUDED_STATUSES = [];
-
+export const DAILY_MAX_DAYS = 31;
 export const WEEKLY_MAX_DAYS = 120;
+
 export const MAX_RANGE_DAYS = 366;
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
@@ -81,7 +83,6 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const addDays = (date, n) => new Date(date.getTime() + n * DAY_MS);
 const maxIso = (a, b) => (a > b ? a : b);
 const minIso = (a, b) => (a < b ? a : b);
-
 
 export function resolveRange(fromInput, toInput) {
   const to = toInput || todayStr();
@@ -102,6 +103,7 @@ export function resolveRange(fromInput, toInput) {
 
 export const pickGranularity = (days) =>
   days <= DAILY_MAX_DAYS ? 'daily' : days <= WEEKLY_MAX_DAYS ? 'weekly' : 'monthly';
+
 
 export function buildBuckets(from, to, granularity) {
   const start = parseDate(from);

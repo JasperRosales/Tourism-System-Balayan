@@ -111,7 +111,46 @@ export async function withTransaction(fn) {
 // Backend: personnel list with status/date filters
 // [Breakdown 1.2.3] Implement appointment schedule monitoring
 // Backend: source data for the schedule views
+let attendanceReady = false;
+
+export const ensureAttendanceColumns = async () => {
+  if (attendanceReady) return;
+
+  const [[row]] = await pool.query(
+    `SELECT COUNT(*) AS c FROM information_schema.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE()
+       AND TABLE_NAME = 'appointments'
+       AND COLUMN_NAME = 'attendance'`
+  );
+
+  if (!row.c) {
+    await pool.query(
+      `ALTER TABLE appointments
+       ADD COLUMN attendance ENUM('Arrived','Late','No-show') NULL,
+       ADD COLUMN attendance_at DATETIME NULL`
+    );
+  }
+
+  attendanceReady = true;
+};
+
+export const getAttendance = async (conn, id) =>
+  (await conn.query('SELECT attendance FROM appointments WHERE id=? FOR UPDATE', [id]))[0][0]?.attendance || null;
+
+export const setAttendance = (conn, id, attendance) =>
+  conn.query('UPDATE appointments SET attendance=?, attendance_at=NOW() WHERE id=?', [attendance, id]);
+
+export const fixReferences = () =>
+  pool.query(
+    `UPDATE appointments
+     SET reference = CONCAT('TOB-', YEAR(date), '-', LPAD(id, 4, '0'))
+     WHERE reference IS NULL OR reference NOT REGEXP '^TOB-[0-9]{4}-[0-9]{4,}$'`
+  );
+
 export const listAppointments = async (filters = {}) => {
+  await fixReferences();
+  await ensureAttendanceColumns();
+
   let sql = `
     SELECT
       a.id,
@@ -126,7 +165,17 @@ export const listAppointments = async (filters = {}) => {
       a.email,
       a.mobile,
       a.status,
-      a.created_at
+      a.created_at,
+      a.attendance,
+      a.attendance_at,
+      s.capacity AS slot_capacity,
+      (
+        SELECT COUNT(*) FROM appointments b
+        WHERE b.service_id = a.service_id
+          AND b.date = a.date
+          AND b.time = a.time
+          AND b.status IN ${ACTIVE}
+      ) AS slot_booked
     FROM appointments a
     JOIN services s ON s.id = a.service_id
     WHERE 1=1

@@ -1,13 +1,13 @@
 import { Router } from 'express';
-import { requireAdminKey } from '../Middleware/surveyAdminKey.js';
+import { requireAuth, requireRole } from '../Middleware/auth.js';
 import * as C from '../Controllers/surveyResponseController.js';
 
 const router = Router();
 
-router.use(requireAdminKey); // authorized personnel only
+router.use(requireAuth, requireRole('Admin', 'Staff'));
 
 router.get('/', C.getAll);
-router.get('/export', C.exportCsv); // must stay above "/:id"
+router.get('/export', C.exportCsv);
 router.get('/:id', C.getOne);
 
 export default router;

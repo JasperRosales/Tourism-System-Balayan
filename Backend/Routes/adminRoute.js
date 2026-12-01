@@ -110,5 +110,12 @@ router.patch(
 router.patch('/appointments/:reference/outcome',
   requireAuth, requireRole('Admin', 'Staff'), C.updateAppointmentOutcome);
 
+router.patch(
+  '/appointments/:reference/attendance',
+  requireAuth,
+  requireRole('Admin', 'Staff'),
+  C.recordAttendance
+);
+
 export default router;
 

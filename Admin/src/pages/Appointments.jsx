@@ -5,6 +5,7 @@ import {
   confirmAppointment,
   declineAppointment,
 } from '../api.js';
+import '../slotNote.css';
 
 const STATUSES = [
   'All',
@@ -142,6 +143,11 @@ export default function Appointments() {
 
   useEffect(() => {
     loadAppointments();
+  }, [loadAppointments]);
+
+  useEffect(() => {
+    window.addEventListener('appointments-changed', loadAppointments);
+    return () => window.removeEventListener('appointments-changed', loadAppointments);
   }, [loadAppointments]);
 
   const counts = useMemo(() => ({
@@ -288,6 +294,24 @@ const executeConfirm = async () => {
       setActionLoading(false);
     }
   };
+
+  const slot = selected && selected.slot_capacity != null
+    ? {
+        capacity: Number(selected.slot_capacity),
+        booked: Number(selected.slot_booked || 0),
+      }
+    : null;
+
+  const slotLeft = slot ? Math.max(0, slot.capacity - slot.booked) : 0;
+  const slotFull = slot ? slot.booked >= slot.capacity : false;
+
+  const slotText = !slot
+    ? ''
+    : slot.booked > slot.capacity
+      ? 'Over capacity'
+      : slotFull
+        ? 'Fully booked'
+        : `${slotLeft} slot${slotLeft === 1 ? '' : 's'} left`;
 
   const chooseStatus = (value) => {
     setStatus(value);
@@ -444,19 +468,20 @@ const executeConfirm = async () => {
                   <th>Service</th>
                   <th>Requested schedule</th>
                   <th>Status</th>
+                  <th>Attendance</th>
                 </tr>
               </thead>
 
               <tbody>
                 {loading ? (
                   <tr>
-                    <td colSpan="5" className="request-empty">
+                    <td colSpan="6" className="request-empty">
                       Loading appointment records...
                     </td>
                   </tr>
                 ) : pageItems.length === 0 ? (
                   <tr>
-                    <td colSpan="5" className="request-empty">
+                    <td colSpan="6" className="request-empty">
                       No appointment requests found.
                     </td>
                   </tr>
@@ -497,6 +522,16 @@ const executeConfirm = async () => {
                         >
                           {item.status}
                         </span>
+                      </td>
+
+                      <td>
+                        {item.attendance ? (
+                          <span className={`att-badge att-badge-${String(item.attendance).toLowerCase()}`}>
+                            {item.attendance}
+                          </span>
+                        ) : (
+                          '—'
+                        )}
                       </td>
                     </tr>
                   ))
@@ -599,9 +634,22 @@ const executeConfirm = async () => {
                 </p>
               </div>
 
-              <div className="request-slot-note">
-                Slot capacity information is not currently provided by the appointment list API.
-              </div>
+              {selected.attendance && (
+                <div className="request-detail">
+                  <span className="detail-label">Attendance</span>
+                  <strong>{selected.attendance}</strong>
+                </div>
+              )}
+
+              {slot && (
+                <div className={`request-slot-note ${slotFull ? 'slot-full' : 'slot-open'}`}>
+                  <span className="detail-label">Slot capacity</span>
+                  <strong>{slot.booked} of {slot.capacity} booked · {slotText}</strong>
+                  <small>
+                    {formatDate(selected.date)} · {formatTime(selected.time)}
+                  </small>
+                </div>
+              )}
 
               {selected.status === 'Pending' ? (
                 <>

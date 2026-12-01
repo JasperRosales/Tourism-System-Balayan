@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
 import Logo from './Logo.jsx';
+import AttendanceAlerts from './AttendanceAlerts.jsx';
 
 // [Breakdown 1.3.1] Implement personnel authentication and role-based access
 // Frontend: role-based navigation: each link lists the roles allowed to see it
@@ -48,6 +49,8 @@ export default function Layout() {
       <main className="content">
         <Outlet />
       </main>
+
+      <AttendanceAlerts />
     </div>
   );
 }

@@ -9,6 +9,7 @@ import surveySubmissionRoute from './Routes/surveySubmissionRoute.js';
 import surveyResponseRoute from './Routes/surveyResponseRoute.js';
 import { describeDbError } from './Utils/dbError.js';
 import analyticsRoute from './Routes/analyticsRoute.js';
+import surveyAnalyticsRoute from './Routes/surveyAnalyticsRoute.js';
 
 const REQUIRED_TABLES = [
   'services', 'blocked_dates', 'appointments', 'appointment_history', 'admins', 'survey_responses',
@@ -82,6 +83,7 @@ app.use('/api/admin', adminRoute);
 app.use('/api/admin/analytics', analyticsRoute);  
 app.use('/api/survey', surveySubmissionRoute);          // 2.2.1 submit
 app.use('/api/survey-responses', surveyResponseRoute);  // 2.2.2 manage
+app.use('/api/admin/analytics', surveyAnalyticsRoute);
 
 app.use('/api', (_req, res) => {
   res.status(404).json({ message: 'API route not found.', error: 'API route not found.' });

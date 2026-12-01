@@ -162,3 +162,12 @@ export const getAppointmentTrends = (from, to) => {
   const query = params.toString();
   return request(`/admin/analytics/appointment-trends${query ? `?${query}` : ''}`);
 };
+
+export const getSurveySummary = (filters = {}) => {
+  const params = new URLSearchParams();
+  if (filters.from) params.set('from', filters.from);
+  if (filters.to) params.set('to', filters.to);
+  if (filters.service) params.set('service', filters.service);
+  const query = params.toString();
+  return request(`/admin/analytics/survey-summary${query ? `?${query}` : ''}`);
+};

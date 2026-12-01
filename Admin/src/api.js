@@ -82,7 +82,7 @@ export const declineAppointment = (reference, remarks) =>
     }
   );
 
-  // SERVICES
+// SERVICES
 export const getServices = () => request('/admin/services');
 
 export const createService = (data) =>
@@ -111,6 +111,13 @@ export const createBlockedDate = (data) =>
 export const deleteBlockedDate = (id) =>
   request(`/admin/blocked-dates/${id}`, { method: 'DELETE' });
 
+// ================= SURVEY QR (2.1.1) =================
+export const getSurveyLinkOffice = () => request('/admin/survey-links/office');
+
+export const getSurveyLinkForAppointment = (reference) =>
+  request(`/admin/survey-links/appointments/${encodeURIComponent(reference)}`);
+
+// ================= ANALYTICS =================
 export const getAppointmentSummary = (date) =>
   request(`/admin/analytics/appointment-summary${date ? `?date=${encodeURIComponent(date)}` : ''}`);
 

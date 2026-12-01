@@ -1,5 +1,6 @@
 // Public controllers -> Services/appointmentService.js.
 // Controllers: tumanggap ng request, tumawag sa Service, nagbalik ng response
+import { linkForAppointment } from '../Services/surveyLinkService.js';
 import * as S from '../Services/appointmentService.js';
 
 const fail = (res, e) => {
@@ -32,8 +33,17 @@ export const createAppointment = async (req, res) => {
 // [Breakdown 1.1.3] Implement appointment status tracking, rescheduling, and cancellation
 // Backend: status tracking by reference number
 export const getAppointment = async (req, res) => {
-  try { res.json(await S.getAppointment(req.params.reference)); } catch (e) { fail(res, e); }
+  try {
+    const data = await S.getAppointment(req.params.reference);
+    if (data.status === 'Completed') {
+      try { data.survey = await linkForAppointment(data.reference); }
+      catch (e) { console.error(e); }
+    }
+    res.json(data);
+  } catch (e) { fail(res, e); }
 };
+
+
 // [Breakdown 1.1.3] Implement appointment status tracking, rescheduling, and cancellation
 // Backend: client reschedule
 export const rescheduleAppointment = async (req, res) => {

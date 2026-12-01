@@ -7,7 +7,8 @@ import Login from './pages/Login.jsx';
 import Appointments from './pages/Appointments.jsx';
 import Schedule from './pages/Schedule.jsx';
 import Services from './pages/Services.jsx';
-import ResponsesPage from "./ResponsesPage.jsx";
+import SurveyQR from './pages/SurveyQR.jsx';
+import ResponsesPage from './ResponsesPage.jsx';
 import Analytics from './pages/Analytics.jsx';
 
 function RequireAuth({ roles, children }) {
@@ -74,12 +75,9 @@ export default function App() {
       >
         <Route path="/appointments" element={<Appointments />} />
         <Route path="/schedule" element={<Schedule />} />
-        <Route path="/analytics" element={<Analytics />} /> 
-
-        <Route
-          path="/survey-responses"
-          element={<ResponsesPage />}
-        />
+        <Route path="/analytics" element={<Analytics />} />
+        <Route path="/survey-qr" element={<SurveyQR />} />
+        <Route path="/survey-responses" element={<ResponsesPage />} />
 
         <Route
           path="/services"

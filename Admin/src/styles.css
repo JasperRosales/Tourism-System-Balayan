@@ -1910,3 +1910,18 @@ a { color: var(--red); font-weight: 600; text-decoration: none; }
     align-items: stretch;
   }
 }
+
+/* ===== Survey QR (2.1.1) ===== */
+.sqr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.sqr-card { text-align: center; }
+.sqr-card h2, .sqr-grid h2 { margin: 0 0 14px; font-size: 18px; color: var(--navy); }
+.sqr-img { width: 260px; max-width: 100%; height: auto; padding: 8px; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+.sqr-link { margin: 12px 0 4px; word-break: break-all; }
+.sqr-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 16px; }
+.sqr-actions .btn { display: inline-block; text-decoration: none; background: #e9edf6; color: var(--navy); }
+.sqr-actions .btn.primary { background: var(--red); color: #fff; }
+.sqr-list { margin: 0; padding: 0; list-style: none; }
+.sqr-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.sqr-list li:first-child { border-top: 0; }
+.sqr-grid > div > .card + .sqr-card { margin-top: 20px; }
+@media (max-width: 900px) { .sqr-grid { grid-template-columns: 1fr; } }

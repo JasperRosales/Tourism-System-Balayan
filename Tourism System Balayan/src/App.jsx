@@ -1,7 +1,4 @@
-// Client site shell. Views: home -> book (1.1.1, 1.1.2) -> review -> confirmation (1.1.1); track and change (1.1.3); survey.
-
 import { useState, useEffect } from 'react';
-
 import AppointmentForm from './Components/Appointment.jsx';
 import Review from './Components/Review.jsx';
 import Confirmation from './Components/Confirmation.jsx';
@@ -24,8 +21,7 @@ const empty = {
   mobile: '',
 };
 
-// [Breakdown 1.1.1] Implement appointment request submission
-// Frontend: 3-step progress indicator for the booking flow (Details, Review, Confirmation)
+// Appointment progress indicator
 function Stepper({ step }) {
   const items = ['Details', 'Review', 'Confirmation'];
 
@@ -50,62 +46,82 @@ function Stepper({ step }) {
   );
 }
 
-// [Breakdown 1.1.1] Implement appointment request submission
-// Frontend: book view: Appointment form -> Review -> Confirmation
-// [Breakdown 1.1.3] Implement appointment status tracking, rescheduling, and cancellation
-// Frontend: track and change views for status tracking, rescheduling and cancelling
 export default function App() {
+  // Open survey automatically when QR link is scanned.
+  const [view, setView] = useState(() => {
+    const path = window.location.pathname.replace(/\/+$/, '');
+    const hash = window.location.hash;
+
+    return path === '/survey' || hash === '#survey'
+      ? 'survey'
+      : 'home';
+  });
+
   const [step, setStep] = useState(1);
   const [form, setForm] = useState(empty);
   const [result, setResult] = useState(null);
-
-  // Navigation (bubukas agad sa survey kung #survey ang URL, hal. galing sa QR code)
-  const [view, setView] = useState(() =>
-    window.location.hash === '#survey' ? 'survey' : 'home'
-  );
   const [trackRef, setTrackRef] = useState('');
   const [flash, setFlash] = useState('');
 
-  // Sundan ang pagbabago ng hash (back/forward button o manual na pag-type ng URL)
+  // Update page title and favicon.
   useEffect(() => {
-    const onHash = () => {
-      if (window.location.hash === '#survey') setView('survey');
-    };
-    window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
-  }, []);
+    document.title =
+      view === 'home'
+        ? 'Tourism Balayan'
+        : 'Tourism Appointment';
 
-  // Restart appointment
+    let favicon = document.querySelector("link[rel~='icon']");
+
+    if (!favicon) {
+      favicon = document.createElement('link');
+      favicon.rel = 'icon';
+      document.head.appendChild(favicon);
+    }
+
+    favicon.href = '/balayanlogo.png';
+  }, [view]);
+
+  // Navigate to homepage.
+  const goHome = () => {
+    window.history.replaceState(null, '', '/');
+    setView('home');
+  };
+
+  // Open Survey.
+  const goSurvey = (e) => {
+    e?.preventDefault();
+
+    // Preserve token when opened through a QR survey URL.
+    if (!window.location.search.includes('token=')) {
+      window.history.replaceState(null, '', '/#survey');
+    }
+
+    setView('survey');
+  };
+
+  // Open Survey Responses.
+  const goResponses = () => {
+    setView('responses');
+  };
+
+  // Restart appointment.
   const restart = () => {
     setForm(empty);
     setResult(null);
     setStep(1);
   };
 
-  // Open Track Appointment
+  // Open Track Appointment.
   const goTrack = (ref = '', message = '') => {
     setTrackRef(ref);
     setFlash(message);
     setView('track');
   };
 
-  // Open Book Appointment
+  // Open Book Appointment.
   const goBook = (e) => {
     e?.preventDefault();
     setView('book');
-  };
-
-  // Open Survey
-  const goSurvey = (e) => {
-    e?.preventDefault();
-    window.history.replaceState(null, '', '#survey');
-    setView('survey');
-  };
-
-  // Balik sa Home
-  const goHome = () => {
-    window.history.replaceState(null, '', window.location.pathname);
-    setView('home');
   };
 
   return (
@@ -119,7 +135,7 @@ export default function App() {
         />
       )}
 
-      {/* APPOINTMENT / SURVEY NAVIGATION */}
+      {/* NAVIGATION */}
       {view !== 'home' && (
         <header className="topbar">
           <div
@@ -140,19 +156,16 @@ export default function App() {
           </div>
 
           <nav>
-            <a
-              href="#home"
-              onClick={(e) => {
-                e.preventDefault();
-                goHome();
-              }}
-            >
+            <a href="/" onClick={(e) => {
+              e.preventDefault();
+              goHome();
+            }}>
               Home
             </a>
 
             <a
               className={view === 'survey' ? 'active' : ''}
-              href="#survey"
+              href="/#survey"
               onClick={goSurvey}
             >
               Survey

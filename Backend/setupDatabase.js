@@ -4,7 +4,7 @@ import mysql from 'mysql2/promise';
 const DB = process.env.DB_NAME || 'visit_balayan';
 const STATUSES = ['Pending', 'Confirmed', 'Rescheduled', 'Declined', 'Cancelled', 'Completed', 'No-show'];
 const VISITOR_TYPES = ['Citizen', 'Student', 'Government', 'Business'];
-const TABLES = ['services', 'blocked_dates', 'appointments', 'appointment_history', 'admins', 'survey_responses'];
+const TABLES = ['services', 'blocked_dates', 'appointments', 'appointment_history', 'admins', 'survey_responses', 'survey_links'];
 const importFrom = (process.argv.find((a) => a.startsWith('--import-from=')) || '').split('=')[1];
 
 let conn;
@@ -120,6 +120,15 @@ await q(`CREATE TABLE IF NOT EXISTS appointment_history (
   FOREIGN KEY (appointment_id) REFERENCES appointments(id) ON DELETE CASCADE
 )`);
 
+// ---- survey_links ----
+await q(`CREATE TABLE IF NOT EXISTS survey_links (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  service_id INT NOT NULL,
+  link VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE CASCADE
+)`);
+
 // ---- admins ----
 await q(`CREATE TABLE IF NOT EXISTS admins (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -159,6 +168,22 @@ await q(`CREATE TABLE IF NOT EXISTS survey_responses (
   suggestions VARCHAR(1000) NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 )`);
+
+// ---- survey_links (QR Code Generation)
+await q(`CREATE TABLE IF NOT EXISTS survey_links (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  token VARCHAR(64) NOT NULL UNIQUE,
+  appointment_id INT NULL,
+  expires_at DATETIME NOT NULL,
+  used_at DATETIME NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_survey_appointment (appointment_id),
+  FOREIGN KEY (appointment_id)
+    REFERENCES appointments(id)
+    ON DELETE CASCADE
+)`);
+
+
 
 // Sample na services/blocked dates (galing sa schema.sql) para sa bagong database lang
 if (servicesWasNew) {

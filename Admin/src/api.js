@@ -3,15 +3,18 @@ const KEY = 'tourism_admin_session';
 
 export const session = {
   get() {
-    try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch { return null; }
+    try { return JSON.parse(sessionStorage.getItem(KEY)) || null; } catch { return null; }
   },
   set(value) {
-    try { localStorage.setItem(KEY, JSON.stringify(value)); } catch { /* ignore */ }
+    try { sessionStorage.setItem(KEY, JSON.stringify(value)); } catch { return; }
   },
   clear() {
-    try { localStorage.removeItem(KEY); } catch { /* ignore */ }
+    try { sessionStorage.removeItem(KEY); localStorage.removeItem(KEY); } catch { return; }
   },
 };
+
+const navigation = performance.getEntriesByType('navigation')[0];
+if (!navigation || navigation.type !== 'reload') session.clear();
 
 export async function request(path, { method = 'GET', body } = {}) {
   const s = session.get();
@@ -152,3 +155,9 @@ export const getSurveySuggestions = (filters = {}) => {
   const query = params.toString();
   return request(`/admin/analytics/survey-suggestions${query ? `?${query}` : ''}`);
 };
+
+export const recordAttendance = (reference, attendance) =>
+  request(
+    `/admin/appointments/${encodeURIComponent(reference)}/attendance`,
+    { method: 'PATCH', body: { attendance } }
+  );

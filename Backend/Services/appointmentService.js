@@ -462,3 +462,57 @@ export async function updateAppointmentOutcome(reference, outcome) {
   };
 }
 
+export async function recordAttendance(reference, attendance) {
+  const ref = parseReference(reference);
+
+  if (!['Arrived', 'Late', 'No-show'].includes(attendance)) {
+    throw new HttpError(400, 'Choose Arrived, Late or No-show.');
+  }
+
+  await M.ensureAttendanceColumns();
+
+  await M.withTransaction(async (conn) => {
+    const a = await M.lockByReference(conn, ref);
+
+    if (!a) {
+      throw new HttpError(404, 'Appointment not found.');
+    }
+
+    if (!['Pending', 'Confirmed'].includes(a.status)) {
+      throw new HttpError(
+        409,
+        `Only Pending or Confirmed appointments can be marked. Current status: ${a.status}.`
+      );
+    }
+
+    if (await M.getAttendance(conn, a.id)) {
+      throw new HttpError(409, 'Attendance was already recorded for this appointment.');
+    }
+
+    const newStatus = attendance === 'No-show' ? 'No-show' : 'Completed';
+
+    await M.setAttendance(conn, a.id, attendance);
+    await M.updateStatus(conn, a.id, newStatus);
+
+    const titles = {
+      Arrived: 'Visitor arrived',
+      Late: 'Visitor arrived late',
+      'No-show': 'Appointment marked as no-show',
+    };
+
+    await M.addHistory(conn, {
+      appointmentId: a.id,
+      status: newStatus,
+      title: titles[attendance],
+      remarks: `Attendance recorded as ${attendance}.`,
+      actor: 'Tourism Office',
+    });
+  });
+
+  return {
+    reference: ref,
+    attendance,
+    status: attendance === 'No-show' ? 'No-show' : 'Completed',
+    message: `Attendance recorded: ${attendance}.`,
+  };
+}

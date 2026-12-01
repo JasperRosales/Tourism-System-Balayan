@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useState } from "react";
 import { CLIENT_TYPES, SCALE, SQD } from "./surveyData.js";
 import { API_BASE } from "./config.js";
-
-// 2.2.2 Implement survey response management (Frontend)
-// List + filters (date, service, client type), detail view, CSV export,
-// with loading, error and empty states.
-
-const KEY_STORAGE = "tob-admin-key";
+import { session } from "./api.js";
+import { useAuth } from "./auth.jsx";
+import "./responseModal.css";
 
 const NO_FILTERS = { from: "", to: "", service: "", clientType: "" };
+
+const CC_QUESTIONS = [
+  ["CC1", "cc1", "Which of the following best describes your awareness of a CC?"],
+  ["CC2", "cc2", "If aware of CC (answered 1–3 in CC1), would you say that the CC of this office was…?"],
+  ["CC3", "cc3", "If aware of CC (answered codes 1–3 in CC1), how much did the CC help you in your transaction?"],
+];
 
 const formatDate = (v) => {
   if (!v) return "—";
@@ -24,12 +27,9 @@ const toQuery = (filters) => {
 };
 
 export default function ResponsesPage() {
-  // Only authorized personnel: the backend checks this access key (ADMIN_KEY in BACKEND/.env)
-  const [adminKey, setAdminKey] = useState(() => sessionStorage.getItem(KEY_STORAGE) || "");
-  const [keyInput, setKeyInput] = useState("");
-  const [authError, setAuthError] = useState("");
-  const [draft, setDraft] = useState(NO_FILTERS);       // what is typed in the filter bar
-  const [applied, setApplied] = useState(NO_FILTERS);   // what the list is currently using
+  const { logout } = useAuth();
+  const [draft, setDraft] = useState(NO_FILTERS);
+  const [applied, setApplied] = useState(NO_FILTERS);
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -37,23 +37,16 @@ export default function ResponsesPage() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [exporting, setExporting] = useState(false);
 
-  const headers = { "x-admin-key": adminKey };
-
-  const lockOut = useCallback((message) => {
-    sessionStorage.removeItem(KEY_STORAGE);
-    setAdminKey("");
-    setSelected(null);
-    setRows([]);
-    setAuthError(message);
-  }, []);
+  const headers = { Authorization: `Bearer ${session.get()?.token || ""}` };
 
   const load = useCallback(async (filters) => {
-    if (!adminKey) return;
     setLoading(true);
     setError("");
     try {
-      const res = await fetch(`${API_BASE}/survey-responses${toQuery(filters)}`, { headers: { "x-admin-key": adminKey } });
-      if (res.status === 401) return lockOut("Invalid access key. Please try again.");
+      const res = await fetch(`${API_BASE}/survey-responses${toQuery(filters)}`, {
+        headers: { Authorization: `Bearer ${session.get()?.token || ""}` },
+      });
+      if (res.status === 401) return logout();
       const result = await res.json();
       if (!result.success) throw new Error(result.message);
       setRows(result.data);
@@ -63,21 +56,9 @@ export default function ResponsesPage() {
     } finally {
       setLoading(false);
     }
-  }, [adminKey, lockOut]);
+  }, [logout]);
 
   useEffect(() => { load(applied); }, [applied, load]);
-
-  const signIn = (e) => {
-    e.preventDefault();
-    const k = keyInput.trim();
-    if (!k) return setAuthError("Please enter the access key.");
-    sessionStorage.setItem(KEY_STORAGE, k);
-    setAuthError("");
-    setKeyInput("");
-    setAdminKey(k);
-  };
-
-  const signOut = () => lockOut("");
 
   const setField = (key, value) => setDraft((d) => ({ ...d, [key]: value }));
 
@@ -96,7 +77,7 @@ export default function ResponsesPage() {
     setSelected({ id });
     try {
       const res = await fetch(`${API_BASE}/survey-responses/${id}`, { headers });
-      if (res.status === 401) { setSelected(null); return lockOut("Invalid access key. Please try again."); }
+      if (res.status === 401) { setSelected(null); return logout(); }
       const result = await res.json();
       if (!result.success) throw new Error(result.message);
       setSelected(result.data);
@@ -112,7 +93,7 @@ export default function ResponsesPage() {
     setExporting(true);
     try {
       const res = await fetch(`${API_BASE}/survey-responses/export${toQuery(applied)}`, { headers });
-      if (res.status === 401) return lockOut("Invalid access key. Please try again.");
+      if (res.status === 401) return logout();
       if (!res.ok) throw new Error("Hindi na-export ang mga sagot.");
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
@@ -128,25 +109,13 @@ export default function ResponsesPage() {
     }
   };
 
-  const hasFilters = Object.values(applied).some(Boolean);
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === "Escape") setSelected(null); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
-  if (!adminKey) {
-    return (
-      <main className="container" id="responses">
-        <form className="card gate" onSubmit={signIn}>
-          <h2 className="section-title">Authorized personnel only</h2>
-          <p className="muted">Enter the access key to view and manage survey responses.</p>
-          <div className="field">
-            <label className="label" htmlFor="admin-key">Access key</label>
-            <input id="admin-key" type="password" className="input" autoComplete="off"
-              value={keyInput} onChange={(e) => setKeyInput(e.target.value)} />
-            {authError && <p className="field-error" role="alert">{authError}</p>}
-          </div>
-          <button type="submit" className="btn btn-primary">Continue</button>
-        </form>
-      </main>
-    );
-  }
+  const hasFilters = Object.values(applied).some(Boolean);
 
   return (
     <>
@@ -161,7 +130,6 @@ export default function ResponsesPage() {
       </section>
 
       <main className="container" id="responses">
-        {/* FILTERS */}
         <form className="card" onSubmit={applyFilters}>
           <div className="filters">
             <div className="field">
@@ -191,15 +159,12 @@ export default function ResponsesPage() {
           <div className="submit-row">
             <button type="submit" className="btn btn-primary">Apply filters</button>
             <button type="button" className="btn btn-light" onClick={clearFilters}>Clear</button>
-            <button type="button" className="btn btn-light push-right" onClick={signOut}>Lock</button>
-            <button type="button" className="btn btn-light" onClick={exportCsv}
+            <button type="button" className="btn btn-light push-right" onClick={exportCsv}
               disabled={exporting || loading || rows.length === 0}>
               {exporting ? "Exporting…" : "Export CSV"}
             </button>
           </div>
         </form>
-
-        {/* LIST */}
         <section className="card">
           <h2 className="section-title">
             Responses
@@ -242,53 +207,61 @@ export default function ResponsesPage() {
             </div>
           )}
         </section>
-
-        {/* DETAIL */}
         {selected && (
-          <section className="card" aria-live="polite">
-            <h2 className="section-title">
-              <span className="section-number">#{selected.id}</span>Response details
-            </h2>
-            {detailLoading ? (
-              <p className="state-box" role="status">Loading details…</p>
-            ) : (
-              <>
-                <dl className="detail-grid">
-                  <div><dt>Client type</dt><dd>{selected.client_type || "—"}</dd></div>
-                  <div><dt>Date</dt><dd>{formatDate(selected.survey_date)}</dd></div>
-                  <div><dt>Sex</dt><dd>{selected.sex || "—"}</dd></div>
-                  <div><dt>Age</dt><dd>{selected.age ?? "—"}</dd></div>
-                  <div><dt>Region</dt><dd>{selected.region || "—"}</dd></div>
-                  <div><dt>Service</dt><dd>{selected.service || "—"}</dd></div>
-                  <div><dt>CC1</dt><dd>{selected.cc1 || "—"}</dd></div>
-                  <div><dt>CC2</dt><dd>{selected.cc2 || "—"}</dd></div>
-                  <div><dt>CC3</dt><dd>{selected.cc3 || "—"}</dd></div>
-                </dl>
+          <div className="rv-backdrop" onClick={() => setSelected(null)}>
+            <section className="rv-modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+              <header className="rv-head">
+                <h2>Survey response #{selected.id}</h2>
+                <button type="button" className="btn btn-light btn-sm" onClick={() => setSelected(null)}>Close</button>
+              </header>
 
-                <div className="table-wrap">
-                  <table className="ratings list-table">
-                    <thead><tr><th>Item</th><th>Statement</th><th>Rating</th></tr></thead>
-                    <tbody>
-                      {SQD.map((text, i) => {
-                        const v = selected[`sqd${i}`];
-                        return (
-                          <tr key={i}>
-                            <td className="sqd-id">SQD{i}</td>
-                            <td>{text}</td>
-                            <td>{v === null || v === undefined ? "—" : SCALE[v]?.join(" ")}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
+              {detailLoading ? (
+                <p className="state-box" role="status">Loading details…</p>
+              ) : (
+                <div className="rv-body">
+                  <h3>Client information</h3>
+                  <dl className="detail-grid">
+                    <div><dt>Client type</dt><dd>{selected.client_type || "—"}</dd></div>
+                    <div><dt>Date</dt><dd>{formatDate(selected.survey_date)}</dd></div>
+                    <div><dt>Sex</dt><dd>{selected.sex || "—"}</dd></div>
+                    <div><dt>Age</dt><dd>{selected.age ?? "—"}</dd></div>
+                    <div><dt>Region</dt><dd>{selected.region || "—"}</dd></div>
+                    <div><dt>Service availed</dt><dd>{selected.service || "—"}</dd></div>
+                  </dl>
+
+                  <h3>Citizen’s Charter</h3>
+                  {CC_QUESTIONS.map(([label, key, question]) => (
+                    <div key={key} className="rv-qa">
+                      <p><b>{label}</b> {question}</p>
+                      <p className="rv-answer">{selected[key] || "—"}</p>
+                    </div>
+                  ))}
+
+                  <h3>Service Quality Dimensions</h3>
+                  <div className="table-wrap">
+                    <table className="ratings list-table">
+                      <thead><tr><th>Item</th><th>Statement</th><th>Answer</th></tr></thead>
+                      <tbody>
+                        {SQD.map((text, i) => {
+                          const v = selected[`sqd${i}`];
+                          return (
+                            <tr key={i}>
+                              <td className="sqd-id">SQD{i}</td>
+                              <td>{text}</td>
+                              <td>{v === null || v === undefined ? "—" : SCALE[v]?.join(" ")}</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <h3>Suggestions</h3>
+                  <p className="rv-suggestion">{selected.suggestions || "No suggestion given."}</p>
                 </div>
-
-                <p className="label detail-label">Suggestions</p>
-                <p>{selected.suggestions || "—"}</p>
-                <button type="button" className="btn btn-light" onClick={() => setSelected(null)}>Close</button>
-              </>
-            )}
-          </section>
+              )}
+            </section>
+          </div>
         )}
       </main>
     </>

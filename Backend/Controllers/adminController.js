@@ -205,3 +205,15 @@ export const updateAppointmentOutcome = async (req, res) => {
     fail(res, e);
   }
 };
+
+export const recordAttendance = async (req, res) => {
+  try {
+    const result = await AppointmentService.recordAttendance(
+      req.params.reference,
+      req.body.attendance
+    );
+    res.json(result);
+  } catch (e) {
+    fail(res, e);
+  }
+};

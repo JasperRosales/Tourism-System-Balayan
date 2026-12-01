@@ -1,6 +1,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { getAppointments } from '../api.js';
+import { getAppointments, updateAppointmentOutcome } from '../api.js';
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -56,6 +56,8 @@ const TIME_SLOTS = [
   '16:00',
 ];
 
+// [Breakdown 1.2.3] Implement appointment schedule monitoring
+// Frontend: Day / Week / Month schedule of Confirmed, Completed and No-show appointments with detail panel, loading and empty states
 export default function Schedule() {
   const [appointments, setAppointments] = useState([]);
   const [selectedDate, setSelectedDate] = useState(() => new Date());
@@ -64,6 +66,11 @@ export default function Schedule() {
   const [service, setService] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [outcomeLoading, setOutcomeLoading] = useState(false);
+  const [outcomeMessage, setOutcomeMessage] = useState('');
+  const [outcomeError, setOutcomeError] = useState('');
+  const [outcomeConfirmOpen, setOutcomeConfirmOpen] = useState(false);
+const [pendingOutcome, setPendingOutcome] = useState('');
 
   const loadAppointments = useCallback(async () => {
     setLoading(true);
@@ -75,7 +82,7 @@ export default function Schedule() {
 
       setAppointments(
         records.filter((item) =>
-          ['Confirmed', 'Completed'].includes(item.status)
+          ['Confirmed', 'Completed', 'No-show'].includes(item.status)
         )
       );
     } catch (e) {
@@ -180,8 +187,106 @@ export default function Schedule() {
     setView(nextView);
   };
 
+  // UPDATE APPOINTMENT OUTCOME
+  // UPDATE APPOINTMENT OUTCOME
+// [Breakdown 1.2.3] Implement appointment schedule monitoring
+// Frontend: choose Completed or No-show for a Confirmed appointment
+const handleOutcome = (outcome) => {
+  if (!selected || selected.status !== 'Confirmed') return;
+
+  setPendingOutcome(outcome);
+  setOutcomeConfirmOpen(true);
+};
+
+// [Breakdown 1.2.3] Implement appointment schedule monitoring
+// Frontend: call the outcome API and refresh
+const executeOutcome = async () => {
+  if (!selected || selected.status !== 'Confirmed' || !pendingOutcome) return;
+
+  const outcome = pendingOutcome;
+
+  setOutcomeConfirmOpen(false);
+  setOutcomeLoading(true);
+  setOutcomeMessage('');
+  setOutcomeError('');
+
+  try {
+    const result = await updateAppointmentOutcome(
+      selected.reference,
+      outcome
+    );
+
+    setOutcomeMessage(
+      result.message || `Appointment marked as ${outcome}.`
+    );
+
+    setPendingOutcome('');
+    await loadAppointments();
+  } catch (e) {
+    setOutcomeError(e.message || 'Unable to update appointment outcome.');
+  } finally {
+    setOutcomeLoading(false);
+  }
+};
+
   return (
     <div className="schedule-page">
+
+      {outcomeConfirmOpen && selected && (
+  <div className="confirm-modal-overlay">
+    <div className="confirm-modal">
+      <div className="confirm-modal-icon">!</div>
+
+      <h2>
+        {pendingOutcome === 'Completed'
+          ? 'Mark as Completed'
+          : 'Mark as No-show'}
+      </h2>
+
+      <p>
+        Are you sure you want to mark appointment
+        <strong> {selected.reference}</strong> as
+        <strong> {pendingOutcome === 'Completed' ? 'completed' : 'no-show'} </strong>?
+      </p>
+
+      <div className="confirm-modal-details">
+        <strong>{selected.full_name}</strong>
+        <span>{selected.service_name}</span>
+        <span>
+          {formatLongDate(parseDate(selected.date) || selectedDate)}
+        </span>
+        <span>{formatTime(selected.time)}</span>
+      </div>
+
+      <div className="confirm-modal-actions">
+        <button
+          type="button"
+          className="confirm-modal-cancel"
+          onClick={() => {
+            setOutcomeConfirmOpen(false);
+            setPendingOutcome('');
+          }}
+          disabled={outcomeLoading}
+        >
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          className="confirm-modal-submit"
+          onClick={executeOutcome}
+          disabled={outcomeLoading}
+        >
+          {outcomeLoading
+            ? 'Updating...'
+            : pendingOutcome === 'Completed'
+              ? 'Yes, mark completed'
+              : 'Yes, mark no-show'}
+        </button>
+      </div>
+    </div>
+  </div>
+)}
       <div className="schedule-page-heading">
         <div>
           <h1>Schedule</h1>
@@ -415,15 +520,46 @@ export default function Schedule() {
 
                     <div className="schedule-outcome">
                       <strong>Update outcome</strong>
-                      <button type="button" disabled title="Outcome API is not available yet.">
-                        Mark as completed
-                      </button>
-                      <button type="button" disabled title="Outcome API is not available yet.">
-                        Mark as no-show
-                      </button>
-                      <small>
-                        Outcome updates are not connected yet. Changes will require API support.
-                      </small>
+
+                      {selected.status === 'Confirmed' ? (
+                        <>
+                          <button
+                            type="button"
+                            disabled={outcomeLoading}
+                            onClick={() => handleOutcome('Completed')}
+                          >
+                            {outcomeLoading ? 'Updating...' : 'Mark as completed'}
+                          </button>
+
+                          <button
+                            type="button"
+                            disabled={outcomeLoading}
+                            onClick={() => handleOutcome('No-show')}
+                          >
+                            {outcomeLoading ? 'Updating...' : 'Mark as no-show'}
+                          </button>
+
+                          <small>
+                            Select the outcome after the scheduled appointment.
+                          </small>
+                        </>
+                      ) : (
+                        <small>
+                          This appointment has already been marked as {selected.status.toLowerCase()}.
+                        </small>
+                      )}
+
+                      {outcomeMessage && (
+                        <div className="alert" role="status">
+                          {outcomeMessage}
+                        </div>
+                      )}
+
+                      {outcomeError && (
+                        <div className="alert" role="alert">
+                          {outcomeError}
+                        </div>
+                      )}
                     </div>
                   </>
                 )}

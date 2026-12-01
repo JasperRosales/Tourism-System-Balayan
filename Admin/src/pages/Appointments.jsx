@@ -99,6 +99,10 @@ const formatTime = (value) => {
   return `${displayHour}:${String(minutes).padStart(2, '0')} ${period}`;
 };
 
+// [Breakdown 1.2.2] Implement appointment review, approval, and confirmation
+// Frontend: request list with search and filters (date, service, status), details panel, confirm/decline actions with remarks and updated status after each action
+// TODO [Breakdown 1.2.2]: Reschedule is a disabled button; build the reschedule dialog (new date/time + remarks) once the backend supports it.
+// TODO [Breakdown 1.2.2]: the list is loaded in full and filtered/paged in the browser; move filtering to the API when data grows.
 export default function Appointments() {
   const [appointments, setAppointments] = useState([]);
   const [selectedId, setSelectedId] = useState(null);
@@ -112,6 +116,7 @@ export default function Appointments() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [actionLoading, setActionLoading] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const loadAppointments = useCallback(async () => {
     setLoading(true);
@@ -211,36 +216,40 @@ export default function Appointments() {
     setPage(1);
   }, [search, date, service, status]);
 
-  const handleConfirm = async () => {
-    if (!selected || selected.status !== 'Pending') return;
+ // [Breakdown 1.2.2] Implement appointment review, approval, and confirmation
+ // Frontend: open the confirmation prompt (Pending only)
+ const handleConfirm = () => {
+  if (!selected || selected.status !== 'Pending') return;
+  setConfirmOpen(true);
+};
 
-    if (
-      !window.confirm(
-        `Confirm appointment ${selected.reference}?`
-      )
-    ) {
-      return;
-    }
+// [Breakdown 1.2.2] Implement appointment review, approval, and confirmation
+// Frontend: call the confirm API and refresh the list
+const executeConfirm = async () => {
+  if (!selected || selected.status !== 'Pending') return;
 
-    setActionLoading(true);
-    setError('');
-    setNotice('');
+  setActionLoading(true);
+  setError('');
+  setNotice('');
+  setConfirmOpen(false);
 
-    try {
-      const result = await confirmAppointment(selected.reference);
+  try {
+    const result = await confirmAppointment(selected.reference);
 
-      setNotice(
-        result.message || 'Appointment confirmed successfully.'
-      );
+    setNotice(
+      result.message || 'Appointment confirmed successfully.'
+    );
 
-      await loadAppointments();
-    } catch (e) {
-      setError(e.message || 'Unable to confirm appointment.');
-    } finally {
-      setActionLoading(false);
-    }
-  };
+    await loadAppointments();
+  } catch (e) {
+    setError(e.message || 'Unable to confirm appointment.');
+  } finally {
+    setActionLoading(false);
+  }
+};
 
+  // [Breakdown 1.2.2] Implement appointment review, approval, and confirmation
+  // Frontend: decline requires a reason/remarks; sends it to the client
   const handleDecline = async () => {
     if (!selected || selected.status !== 'Pending') return;
 
@@ -380,6 +389,49 @@ export default function Appointments() {
           {notice}
         </div>
       )}
+
+      {confirmOpen && selected && (
+  <div className="confirm-modal-overlay">
+    <div className="confirm-modal">
+      <div className="confirm-modal-icon">!</div>
+
+      <h2>Confirm Appointment</h2>
+
+      <p>
+        Are you sure you want to confirm appointment
+        <strong> {selected.reference}</strong>?
+      </p>
+
+      <div className="confirm-modal-details">
+        <strong>{selected.full_name}</strong>
+        <span>{selected.service_name}</span>
+        <span>
+          {formatDate(selected.date)} · {formatTime(selected.time)}
+        </span>
+      </div>
+
+      <div className="confirm-modal-actions">
+        <button
+          type="button"
+          className="confirm-modal-cancel"
+          onClick={() => setConfirmOpen(false)}
+          disabled={actionLoading}
+        >
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          className="confirm-modal-submit"
+          onClick={executeConfirm}
+          disabled={actionLoading}
+        >
+          {actionLoading ? 'Processing...' : 'Yes, confirm'}
+        </button>
+      </div>
+    </div>
+  </div>
+)}
 
       <div className="requests-layout">
         <section className="request-table-card">

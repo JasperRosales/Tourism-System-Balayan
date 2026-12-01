@@ -82,7 +82,7 @@ export const declineAppointment = (reference, remarks) =>
     }
   );
 
-  // SERVICES
+// SERVICES
 export const getServices = () => request('/admin/services');
 
 export const createService = (data) =>
@@ -116,3 +116,15 @@ export const getSurveyLinkOffice = () => request('/admin/survey-links/office');
 
 export const getSurveyLinkForAppointment = (reference) =>
   request(`/admin/survey-links/appointments/${encodeURIComponent(reference)}`);
+
+// ================= ANALYTICS =================
+export const getAppointmentSummary = (date) =>
+  request(`/admin/analytics/appointment-summary${date ? `?date=${encodeURIComponent(date)}` : ''}`);
+
+export const getAppointmentTrends = (from, to) => {
+  const params = new URLSearchParams();
+  if (from) params.set('from', from);
+  if (to) params.set('to', to);
+  const query = params.toString();
+  return request(`/admin/analytics/appointment-trends${query ? `?${query}` : ''}`);
+};

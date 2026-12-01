@@ -11,4 +11,12 @@ router.get(
   C.getAppointmentSummary
 );
 
+
+router.get(
+  '/appointment-trends',
+  requireAuth,
+  requireRole('Admin', 'Staff'),
+  C.getAppointmentTrends
+);
+
 export default router;

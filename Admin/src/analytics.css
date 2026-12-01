@@ -1,0 +1,234 @@
+
+.analytics-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.analytics-period-switch {
+  display: inline-flex;
+  padding: 4px;
+  gap: 4px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.analytics-period-switch button {
+  border: 0;
+  background: transparent;
+  padding: 9px 18px;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.analytics-period-switch button.active {
+  background: var(--navy);
+  color: #fff;
+}
+
+.analytics-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.analytics-date-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.analytics-date-nav button,
+.analytics-date-nav input {
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.analytics-date-nav button {
+  min-width: 40px;
+  padding: 0 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.analytics-date-nav input {
+  padding: 0 12px;
+}
+
+.analytics-today {
+  font-size: 13px;
+}
+
+.analytics-retry {
+  margin-left: 12px;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: #9b1030;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.analytics-range {
+  margin: 0 0 14px;
+  color: var(--muted);
+}
+
+.analytics-range strong {
+  color: var(--navy);
+}
+
+.analytics-state {
+  text-align: center;
+  color: var(--muted);
+  padding: 36px 24px;
+}
+
+.analytics-state p {
+  margin: 6px 0 0;
+}
+
+.analytics-refreshing {
+  opacity: 0.55;
+  transition: opacity 0.15s;
+}
+
+.analytics-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.analytics-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-left-width: 5px;
+  border-radius: 12px;
+}
+
+.analytics-card small {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.analytics-card strong {
+  font-size: 32px;
+  line-height: 1;
+  color: var(--navy);
+}
+
+.analytics-card-total {
+  border-left-color: var(--navy);
+  background: var(--navy);
+}
+
+.analytics-card-total small,
+.analytics-card-total strong {
+  color: #fff;
+}
+
+.analytics-card.tone-pending { border-left-color: #e0a100; }
+.analytics-card.tone-confirmed { border-left-color: #1f9d63; }
+.analytics-card.tone-declined { border-left-color: #d0022f; }
+.analytics-card.tone-cancelled { border-left-color: #8b94a7; }
+.analytics-card.tone-completed { border-left-color: #315b9a; }
+.analytics-card.tone-noshow { border-left-color: #7a3db8; }
+.analytics-card.tone-rescheduled { border-left-color: #2f80ed; }
+
+.analytics-table-card h2 {
+  margin: 0 0 14px;
+  font-size: 18px;
+  color: var(--navy);
+}
+
+.analytics-table-wrap {
+  overflow-x: auto;
+}
+
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.analytics-table th,
+.analytics-table td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+
+.analytics-table th:first-child,
+.analytics-table td:first-child {
+  text-align: left;
+}
+
+.analytics-table thead th {
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.analytics-table tfoot th {
+  border-bottom: 0;
+  color: var(--navy);
+}
+
+.analytics-table .current {
+  background: #f4f6fb;
+  font-weight: 700;
+}
+
+.analytics-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: #8b94a7;
+}
+
+.analytics-dot.tone-pending { background: #e0a100; }
+.analytics-dot.tone-confirmed { background: #1f9d63; }
+.analytics-dot.tone-declined { background: #d0022f; }
+.analytics-dot.tone-cancelled { background: #8b94a7; }
+.analytics-dot.tone-completed { background: #315b9a; }
+.analytics-dot.tone-noshow { background: #7a3db8; }
+.analytics-dot.tone-rescheduled { background: #2f80ed; }
+
+.analytics-note {
+  display: block;
+  margin-top: 12px;
+  color: var(--muted);
+}
+
+@media (max-width: 600px) {
+  .analytics-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

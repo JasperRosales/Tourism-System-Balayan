@@ -6,7 +6,6 @@ const fail = (res, e) => {
   res.status(500).json({ message: 'Unable to calculate the appointment summary.' });
 };
 
-
 export const getAppointmentSummary = async (req, res) => {
   try {
     res.json(await S.getAppointmentSummary(req.query.date));

@@ -8,6 +8,7 @@ import Appointments from './pages/Appointments.jsx';
 import Schedule from './pages/Schedule.jsx';
 import Services from './pages/Services.jsx';
 import ResponsesPage from "./ResponsesPage.jsx";
+import Analytics from './pages/Analytics.jsx';
 
 function RequireAuth({ roles, children }) {
   const { admin, checking } = useAuth();
@@ -73,6 +74,7 @@ export default function App() {
       >
         <Route path="/appointments" element={<Appointments />} />
         <Route path="/schedule" element={<Schedule />} />
+        <Route path="/analytics" element={<Analytics />} /> 
 
         <Route
           path="/survey-responses"

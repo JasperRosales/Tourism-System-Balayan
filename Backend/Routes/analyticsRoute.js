@@ -4,6 +4,7 @@ import { requireAuth, requireRole } from '../Middleware/auth.js';
 
 const router = Router();
 
+
 router.get(
   '/appointment-summary',
   requireAuth,

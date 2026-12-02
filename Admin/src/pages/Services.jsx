@@ -1,5 +1,5 @@
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   getServices,
   createService,
@@ -84,6 +84,8 @@ export default function Services({ accessToken }) {
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(emptyForm);
+  const formCardRef = useRef(null);
+  const nameInputRef = useRef(null);
 
   const [blockedServiceId, setBlockedServiceId] = useState('');
   const [blockedDate, setBlockedDate] = useState('');
@@ -123,6 +125,12 @@ const [deletingBlocked, setDeletingBlocked] = useState(false);
   useEffect(() => {
     loadPage();
   }, [accessToken]);
+
+  useEffect(() => {
+    if (!showForm) return;
+    formCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    nameInputRef.current?.focus({ preventScroll: true });
+  }, [showForm, editingId]);
 
   function openAddForm() {
     setEditingId(null);
@@ -395,7 +403,7 @@ async function executeDeleteBlockedDate() {
       </div>
 
       {showForm && (
-        <section className="services-form-card">
+        <section className="services-form-card" ref={formCardRef}>
           <div className="services-section-heading">
             <div>
               <h2>{editingId ? 'Edit Service' : 'Add New Service'}</h2>
@@ -415,6 +423,7 @@ async function executeDeleteBlockedDate() {
               <label className="services-field full">
                 Service Name
                 <input
+                  ref={nameInputRef}
                   type="text"
                   value={form.name}
                   onChange={(e) => updateField('name', e.target.value)}

@@ -1,6 +1,6 @@
 // 2.2.1 Validation for survey submissions
 
-const CLIENT_TYPES = ['Citizen', 'Business', 'Government (Employee or another agency)'];
+const CLIENT_TYPES = ['Citizen', 'Student', 'Business', 'Government (Employee or another agency)'];
 const SEX = ['Male', 'Female'];
 
 const CC2_NA = '5. N/A';

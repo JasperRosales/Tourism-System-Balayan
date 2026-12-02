@@ -14,7 +14,7 @@ export const createResponse = async (input) => {
   const sqd = (i) => (r[`SQD${i}`] !== undefined ? r[`SQD${i}`] : null);
 
   // 2.1.2: kung galing sa QR link, i-validate at i-mark as used (isang beses lang)
-  const release = await consumeSurveyLink(input.token);
+  const { release, type } = await consumeSurveyLink(input.token);
 
   try {
     const id = await M.insertResponse([
@@ -29,6 +29,7 @@ export const createResponse = async (input) => {
       data.cc3 || null,
       sqd(0), sqd(1), sqd(2), sqd(3), sqd(4), sqd(5), sqd(6), sqd(7), sqd(8),
       data.suggestions || null,
+      type,
     ]);
     return { id };
   } catch (e) {

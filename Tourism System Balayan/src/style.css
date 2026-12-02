@@ -3,15 +3,15 @@
 /* ===== 1. DESIGN TOKENS ===== */
 
 :root {
-  --navy: #12264a;
-  --red: #d0002f;
-  --bg: #f2f4fa;
-  --line: #dfe3ee;
-  --muted: #5d6a85;
+  --navy: #102b53;
+  --red: #c9364a;
+  --bg: #f4f7fb;
+  --line: #dce6f3;
+  --muted: #60738d;
   --green: #1f6b45;
   --pink: #fde6ea;
-  --blue: #e6eef8;
-  --radius: 10px;
+  --blue: #eaf3ff;
+  --radius: 12px;
 }
 
 
@@ -25,9 +25,9 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--navy);
-  font-family: "Segoe UI",system-ui,-apple-system,sans-serif;
-  font-size: 14px;
-  line-height: 1.45;
+  font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
 }
 
 h1 {
@@ -63,12 +63,37 @@ button:disabled {
 /* ===== 3. LAYOUT: header, nav, page container ===== */
 
 .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 12px 24px;
   padding: 10px 56px;
-  background: #fff;
+  background: rgba(255, 255, 255, 0.96);
   border-bottom: 1px solid var(--line);
+  box-shadow: 0 4px 16px rgba(20, 40, 75, 0.08);
+}
+
+.topbar nav {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 0;
+}
+
+.topbar nav a {
+  white-space: nowrap;
+  padding: 9px 11px;
+}
+
+.topbar nav a.active {
+  background: #edf4ff;
+  color: #1761b1;
 }
 
 .brand {
@@ -84,8 +109,8 @@ button:disabled {
 }
 
 .logo {
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
   object-fit: contain;
 }
 
@@ -183,6 +208,12 @@ main.narrow {
   grid-template-columns: 1fr 280px;
   gap: 24px;
   align-items: start;
+}
+
+.appointment-layout > aside {
+  position: sticky;
+  top: 24px;
+  align-self: start;
 }
 
 .col {
@@ -679,6 +710,10 @@ textarea {
     grid-template-columns: 1fr;
   }
 
+  .appointment-layout > aside {
+    position: static;
+  }
+
   .types,
   .three {
     grid-template-columns: 1fr 1fr;
@@ -796,6 +831,29 @@ textarea {
 
 .help-card p { margin: 4px 0 0; color: var(--muted); }
 
+.office-remarks-notice {
+  margin: 18px 0;
+  padding: 16px;
+  border: 1px solid #e6bd67;
+  border-left: 5px solid #a76600;
+  border-radius: var(--radius);
+  background: #fff7e6;
+  color: #573900;
+}
+
+.office-remarks-notice strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 15px;
+}
+
+.office-remarks-notice p {
+  margin: 0;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
 /* status history timeline */
 .timeline {
   list-style: none;
@@ -889,6 +947,7 @@ textarea {
 /* NAVIGATION */
 .home-nav {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   padding: 14px 6%;
@@ -924,6 +983,7 @@ textarea {
 
 .home-nav nav {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
@@ -1475,5 +1535,200 @@ textarea {
 
   .about-content p {
     font-size: 14px;
+  }
+}
+
+/* Shared visual polish and responsive landing-page navigation */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+.home-nav {
+  position: sticky;
+  top: 0;
+  backdrop-filter: blur(12px);
+  border-bottom-color: var(--line);
+}
+
+.home-nav nav a,
+.home-nav button {
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.home-nav nav a:focus-visible,
+.home-nav button:focus-visible,
+.hero-buttons button:focus-visible {
+  outline: 3px solid #8bb9ec;
+  outline-offset: 3px;
+}
+
+.attraction-card,
+.mission-card,
+.vision-card,
+.contact-grid > div,
+.survey-qr {
+  border-color: var(--line);
+  box-shadow: 0 8px 24px rgba(16, 43, 83, 0.06);
+}
+
+.attraction-card img {
+  object-fit: cover;
+}
+
+@media (max-width: 900px) {
+  .home-nav {
+    gap: 12px 20px;
+  }
+
+  .home-nav nav {
+    flex-wrap: wrap;
+    width: 100%;
+    overflow: visible;
+    padding: 2px 0 6px;
+  }
+
+  .home-nav nav a,
+  .home-nav nav button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 600px) {
+  .home-nav {
+    align-items: stretch;
+    padding: 12px 5%;
+  }
+
+  .home-brand img {
+    width: 42px;
+    height: 42px;
+  }
+
+  .home-nav nav {
+    gap: 6px;
+  }
+
+  .home-nav nav a {
+    padding: 9px 10px;
+    font-size: 13px;
+  }
+
+  .home-nav button {
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+
+  .hero {
+    gap: 28px;
+    padding: 38px 5%;
+  }
+
+  .hero h1 {
+    font-size: clamp(36px, 11vw, 48px);
+    letter-spacing: -1px;
+  }
+
+  .hero-content > p {
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  .hero-buttons button {
+    flex: 1 1 100%;
+  }
+
+  .hero-image {
+    height: clamp(210px, 62vw, 280px);
+    border-radius: 16px;
+  }
+
+  .attractions,
+  .survey-section,
+  .about-section,
+  .contact-section {
+    padding: 44px 5%;
+  }
+
+  .attractions > h2,
+  .survey-section h2,
+  .contact-section h2,
+  .about-content h2 {
+    font-size: clamp(25px, 7vw, 31px);
+  }
+
+  .attraction-grid,
+  .contact-grid,
+  .about-mission {
+    gap: 16px;
+  }
+
+  .attraction-card {
+    padding: 0 0 12px;
+  }
+
+  .attraction-card h3 {
+    padding: 0 16px;
+    font-size: 17px;
+  }
+
+  .attraction-card p {
+    padding: 0 16px;
+    margin-bottom: 6px;
+  }
+
+  .attraction-card img {
+    height: 190px;
+  }
+
+  .contact-grid > div,
+  .mission-card,
+  .vision-card,
+  .survey-qr {
+    padding: 20px;
+  }
+
+  .home-footer {
+    padding: 36px 5%;
+  }
+}
+
+@media (max-width: 860px) {
+  .topbar {
+    align-items: flex-start;
+    padding: 10px 24px;
+  }
+
+  .topbar nav {
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 520px) {
+  .topbar {
+    gap: 8px;
+    padding: 10px 16px;
+  }
+
+  .topbar nav {
+    gap: 2px;
+  }
+
+  .topbar nav a {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
   }
 }

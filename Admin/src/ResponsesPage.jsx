@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import { CLIENT_TYPES, SCALE, SQD } from "./surveyData.js";
+import { CLIENT_TYPES, RESPONSE_TYPES, SCALE, SQD } from "./surveyData.js";
 import { API_BASE } from "./config.js";
 import { session } from "./api.js";
 import { useAuth } from "./auth.jsx";
 import "./responseModal.css";
 
-const NO_FILTERS = { from: "", to: "", service: "", clientType: "" };
+const NO_FILTERS = { from: "", to: "", service: "", clientType: "", responseType: "" };
 
 const CC_QUESTIONS = [
   ["CC1", "cc1", "Which of the following best describes your awareness of a CC?"],
@@ -121,7 +121,6 @@ export default function ResponsesPage() {
     <>
       <section className="hero">
         <div className="container">
-          <p className="eyebrow">AUTHORIZED PERSONNEL</p>
           <h1>Survey responses</h1>
           <p className="hero-text">
             Review the Client Satisfaction Measurement (CSM) responses submitted by clients.
@@ -155,6 +154,14 @@ export default function ResponsesPage() {
                 {CLIENT_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
               </select>
             </div>
+            <div className="field">
+              <label className="label" htmlFor="f-response-type">Response type</label>
+              <select id="f-response-type" className="input" value={draft.responseType}
+                onChange={(e) => setField("responseType", e.target.value)}>
+                <option value="">All</option>
+                {RESPONSE_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+              </select>
+            </div>
           </div>
           <div className="submit-row">
             <button type="submit" className="btn btn-primary">Apply filters</button>
@@ -184,7 +191,7 @@ export default function ResponsesPage() {
               <table className="ratings list-table">
                 <thead>
                   <tr>
-                    <th>ID</th><th>Date</th><th>Client type</th><th>Service</th><th>SQD0</th><th></th>
+                    <th>ID</th><th>Date</th><th>Response type</th><th>Client type</th><th>Service</th><th>SQD0</th><th></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -192,6 +199,7 @@ export default function ResponsesPage() {
                     <tr key={r.id}>
                       <td>{r.id}</td>
                       <td>{formatDate(r.survey_date)}</td>
+                      <td>{r.response_type || "—"}</td>
                       <td>{r.client_type || "—"}</td>
                       <td>{r.service || "—"}</td>
                       <td>{r.sqd0 === null || r.sqd0 === undefined ? "—" : SCALE[r.sqd0]?.join(" ")}</td>
@@ -221,6 +229,7 @@ export default function ResponsesPage() {
                 <div className="rv-body">
                   <h3>Client information</h3>
                   <dl className="detail-grid">
+                    <div><dt>Response type</dt><dd>{selected.response_type || "—"}</dd></div>
                     <div><dt>Client type</dt><dd>{selected.client_type || "—"}</dd></div>
                     <div><dt>Date</dt><dd>{formatDate(selected.survey_date)}</dd></div>
                     <div><dt>Sex</dt><dd>{selected.sex || "—"}</dd></div>

@@ -6,6 +6,7 @@ const readFilters = (query) => ({
   to: query.to,
   service: query.service,
   clientType: query.clientType,
+  responseType: query.responseType,
 });
 
 const fail = (res, err) => {

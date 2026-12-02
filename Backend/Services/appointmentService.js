@@ -10,6 +10,7 @@ export class HttpError extends Error {
 // Backend: rule: clients may reschedule/cancel only until this many hours before the appointment (env CHANGE_CUTOFF_HOURS, default 24)
 export const CHANGE_CUTOFF_HOURS = Number(process.env.CHANGE_CUTOFF_HOURS) || 24; // hanggang kailan pwede magbago
 const CHANGEABLE = ['Pending', 'Confirmed', 'Rescheduled'];
+const REVIEWABLE_STATUSES = ['Pending', 'Rescheduled'];
 export const CANCEL_REASONS = ['Schedule conflict', 'No longer needed', 'Booked by mistake', 'Other'];
 const VISITOR_TYPES = ['Citizen', 'Student', 'Government', 'Business'];
 const pad = (n) => String(n).padStart(2, '0');
@@ -222,8 +223,7 @@ export async function getAppointment(reference) {
 
 
 // [Breakdown 1.1.3] Implement appointment status tracking, rescheduling, and cancellation
-// Backend: client reschedule: re-checks availability/capacity, sets status Rescheduled, logs history
-// TODO [Breakdown 1.1.3]: a rescheduled appointment gets status "Rescheduled" and the personnel cannot confirm it again (see confirmAppointment), so it drops out of the Pending queue and the Confirmed-only schedule. Decide the intended flow with the client.
+// Backend: client reschedule: re-checks availability/capacity, marks the new schedule for staff review, logs history
 export async function rescheduleAppointment(reference, body) {
   const ref = parseReference(reference);
   const e = {};
@@ -328,11 +328,11 @@ export async function cancelAppointment(reference, body) {
 // ================= ADMIN: CONFIRM AND DECLINE =================
 
 // [Breakdown 1.2.2] Implement appointment review, approval, and confirmation
-// Backend: Pending -> Confirmed with history entry
-// TODO [Breakdown 1.2.2]: only Pending can be confirmed; Rescheduled appointments cannot be re-confirmed.
+// Backend: Pending or Rescheduled -> Confirmed with history entry
 // TODO [Breakdown 1.2.2]: history.actor is the fixed text "Tourism Office"; store the personnel id/name and prepare confirmation details (date, time, service) for the client.
 export async function confirmAppointment(reference) {
   const ref = parseReference(reference);
+  let wasRescheduled = false;
 
   await M.withTransaction(async (conn) => {
     const a = await M.lockByReference(conn, ref);
@@ -341,20 +341,23 @@ export async function confirmAppointment(reference) {
       throw new HttpError(404, 'Appointment not found.');
     }
 
-    if (a.status !== 'Pending') {
+    if (!REVIEWABLE_STATUSES.includes(a.status)) {
       throw new HttpError(
         409,
-        `Only Pending appointments can be confirmed. Current status: ${a.status}.`
+        `Only Pending or Rescheduled appointments can be confirmed. Current status: ${a.status}.`
       );
     }
 
     await M.updateStatus(conn, a.id, 'Confirmed');
 
+    wasRescheduled = a.status === 'Rescheduled';
     await M.addHistory(conn, {
       appointmentId: a.id,
       status: 'Confirmed',
-      title: 'Appointment confirmed',
-      remarks: 'Appointment confirmed by the Tourism Office.',
+      title: wasRescheduled ? 'Rescheduled appointment confirmed' : 'Appointment confirmed',
+      remarks: wasRescheduled
+        ? 'New schedule confirmed by the Tourism Office.'
+        : 'Appointment confirmed by the Tourism Office.',
       actor: 'Tourism Office',
     });
   });
@@ -362,12 +365,14 @@ export async function confirmAppointment(reference) {
   return {
     reference: ref,
     status: 'Confirmed',
-    message: 'Appointment confirmed successfully.',
+    message: wasRescheduled
+      ? 'New schedule confirmed successfully.'
+      : 'Appointment confirmed successfully.',
   };
 }
 
 // [Breakdown 1.2.2] Implement appointment review, approval, and confirmation
-// Backend: Pending -> Declined; remarks are required and shown to the client
+// Backend: Pending or Rescheduled -> Declined; remarks are required and shown to the client
 export async function declineAppointment(reference, body = {}) {
   const ref = parseReference(reference);
   const remarks = String(body.remarks || '').trim().slice(0, 500);
@@ -385,10 +390,10 @@ export async function declineAppointment(reference, body = {}) {
       throw new HttpError(404, 'Appointment not found.');
     }
 
-    if (a.status !== 'Pending') {
+    if (!REVIEWABLE_STATUSES.includes(a.status)) {
       throw new HttpError(
         409,
-        `Only Pending appointments can be declined. Current status: ${a.status}.`
+        `Only Pending or Rescheduled appointments can be declined. Current status: ${a.status}.`
       );
     }
 
@@ -397,7 +402,9 @@ export async function declineAppointment(reference, body = {}) {
     await M.addHistory(conn, {
       appointmentId: a.id,
       status: 'Declined',
-      title: 'Appointment declined',
+      title: a.status === 'Rescheduled'
+        ? 'Rescheduled appointment declined'
+        : 'Appointment declined',
       remarks,
       actor: 'Tourism Office',
     });

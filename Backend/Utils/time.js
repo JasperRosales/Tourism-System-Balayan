@@ -35,3 +35,14 @@ export const isCalendarDate = (value) => {
   const parsed = new Date(Date.UTC(y, mo - 1, d));
   return parsed.getUTCFullYear() === y && parsed.getUTCMonth() === mo - 1 && parsed.getUTCDate() === d;
 };
+
+const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+// Babasahin ng tao: 'Fri, Dec 4, 8:00 AM' (para sa history remarks)
+export const slotLabel = (date, time) => {
+  const [, m, d] = date.split('-').map(Number);
+  const [h, min] = time.split(':').map(Number);
+  const hour12 = h % 12 || 12;
+  return `${DAY_NAMES[weekday(date)]}, ${MONTH_NAMES[m - 1]} ${d}, ${hour12}:${pad(min)} ${h < 12 ? 'AM' : 'PM'}`;
+};

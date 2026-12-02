@@ -3,7 +3,7 @@
 import crypto from 'crypto';
 import * as M from '../Models/appointmentModel.js';
 import { HttpError } from '../Utils/httpError.js';
-import { officeToday, officeDateTime, isPastSlot, weekday, isCalendarDate } from '../Utils/time.js';
+import { officeToday, officeDateTime, isPastSlot, weekday, isCalendarDate, slotLabel } from '../Utils/time.js';
 
 export { HttpError };
 
@@ -67,6 +67,49 @@ export async function getAvailability(serviceId, month) {
     days[date] = slots.some((t) => !isPastSlot(date, t) && (used[`${date}|${t}`] || 0) < s.capacity) ? 'available' : 'full';
   }
   return { days };
+}
+
+const addDays = (date, n) => {
+  const [y, m, d] = date.split('-').map(Number);
+  const t = new Date(Date.UTC(y, m - 1, d + n));
+  return `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())}`;
+};
+
+// Pinakamaagang bakanteng slot ng bawat serbisyo sa susunod na `days` araw
+// (para sa "Next opening" sa home page; isang request lang sa halip na marami).
+export async function getNextOpenings(days = 30) {
+  const from = officeToday();
+  const to = addDays(from, days);
+  const services = await M.getActiveServicesFull();
+
+  return Promise.all(services.map(async (s) => {
+    const [blockedList, usedRows] = await Promise.all([
+      M.blockedDates(s.id, undefined, { from, to }),
+      M.usedByMonth(s.id, from, to),
+    ]);
+    const blocked = new Set(blockedList);
+    const used = {};
+    usedRows.forEach((r) => (used[`${r.date}|${r.time}`] = r.c));
+    const slots = genSlots(s);
+
+    let next = null;
+    for (let date = from; !next && date <= to; date = addDays(date, 1)) {
+      if (isClosed(s, date, blocked)) continue;
+      const time = slots.find((t) => !isPastSlot(date, t) && (used[`${date}|${t}`] || 0) < s.capacity);
+      if (time) next = { date, time };
+    }
+    return {
+      id: s.id,
+      name: s.name,
+      operating_days: s.operating_days,
+      open_time: s.open_time,
+      close_time: s.close_time,
+      slot_minutes: s.slot_minutes,
+      break_start: s.break_start,
+      break_end: s.break_end,
+      next,
+    };
+  }));
 }
 
 // [Breakdown 1.1.2] Day view: valid, non-past slots with remaining capacity
@@ -254,7 +297,7 @@ export async function rescheduleAppointment(reference, body) {
       appointmentId: a.id,
       status: 'Rescheduled',
       title: 'Rescheduled by client',
-      remarks: `Moved from ${a.date} ${a.time.slice(0, 5)} to ${date} ${time.slice(0, 5)}.${reason ? ` Reason: ${reason}` : ''}`,
+      remarks: `Moved from ${slotLabel(a.date, a.time)} to ${slotLabel(date, time)}.${reason ? ` Reason: ${reason}` : ''}`,
       actor: 'Client',
     });
   });

@@ -36,6 +36,14 @@ export const getServices = async (_req, res) => {
   } catch (e) { fail(res, e); }
 };
 
+// Earliest open slot per service (home page)
+export const getOpenings = async (_req, res) => {
+  try {
+    res.set('Cache-Control', 'public, max-age=60');
+    res.json(await S.getNextOpenings());
+  } catch (e) { fail(res, e); }
+};
+
 // [Breakdown 1.1.2] Calendar day statuses
 export const getAvailability = async (req, res) => {
   try { res.json(await S.getAvailability(req.query.serviceId, req.query.month)); } catch (e) { fail(res, e); }

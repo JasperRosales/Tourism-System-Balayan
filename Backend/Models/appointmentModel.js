@@ -14,6 +14,9 @@ export const getActiveServices = async () =>
        FROM services WHERE active=1 ORDER BY id`
   ))[0];
 
+export const getActiveServicesFull = async () =>
+  (await pool.query('SELECT * FROM services WHERE active=1 ORDER BY id'))[0];
+
 export const findService = async (id, db = pool) =>
   (await db.query('SELECT * FROM services WHERE id=? AND active=1', [id]))[0][0];
 

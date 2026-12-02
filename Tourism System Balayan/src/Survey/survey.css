@@ -318,3 +318,15 @@
 .csm-page .landing-icon.is-ok { background: #ecfdf3; color: #027a48; }
 .csm-page .landing-spinner { width: 36px; height: 36px; margin: 8px auto 14px; border: 4px solid var(--line); border-top-color: var(--blue); border-radius: 50%; animation: landing-spin 0.8s linear infinite; }
 @keyframes landing-spin { to { transform: rotate(360deg); } }
+
+/* ===== Survey gate (reference number) ===== */
+.gate-form { display: flex; flex-direction: column; gap: 10px; margin: 18px 0; }
+.gate-form label { font-size: 12px; font-weight: 600; color: var(--ink, #14284b); }
+.gate-form input {
+  padding: 12px 14px; font-size: 15px; letter-spacing: 0.04em; text-transform: uppercase;
+  border: 1px solid var(--line, #dde4ef); border-radius: 8px; background: #fff; color: var(--ink, #14284b);
+}
+.gate-form input:focus-visible { outline: 3px solid var(--blue, #2158d6); outline-offset: 1px; }
+.gate-form input[aria-invalid="true"] { border-color: #c0392b; }
+.gate-form .gate-error { margin: 0; font-size: 13px; color: #c0392b; }
+.gate-form .btn { width: 100%; }

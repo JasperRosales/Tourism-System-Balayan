@@ -7,13 +7,20 @@ import { HttpError } from './appointmentService.js';
 const baseUrl = () => (process.env.SURVEY_BASE_URL || 'http://localhost:5173').replace(/\/$/, '');
 const apptDays = () => Number(process.env.SURVEY_LINK_DAYS) || 14;
 
-async function getOrCreate(appointmentId, days) {
+const newToken = () => crypto.randomBytes(24).toString('base64url');
+
+async function activeRow(appointmentId, days) {
   let row = await Link.findActiveLink(appointmentId);
   if (!row) {
-    const token = crypto.randomBytes(24).toString('base64url');
+    const token = newToken();
     await Link.insertLink(token, appointmentId, days);
     row = await Link.findByToken(token);
   }
+  return row;
+}
+
+async function getOrCreate(appointmentId, days) {
+  const row = await activeRow(appointmentId, days);
   const link = `${baseUrl()}/survey?token=${row.token}`;
   const qr = await QRCode.toDataURL(link, { width: 400, margin: 2, errorCorrectionLevel: 'M' });
   return { link, qr, expiresAt: row.expires_at };
@@ -27,7 +34,13 @@ export async function linkForAppointment(reference) {
   return { reference: a.reference, ...(await getOrCreate(a.id, apptDays())) };
 }
 
-export const linkForOffice = () => getOrCreate(null, 3650);
+// Ang QR ng opisina ay plain na /survey link na WALANG token.
+// Kailangang ilagay ng bisita ang reference number (tingnan ang verifyReference).
+export async function linkForOffice() {
+  const link = `${baseUrl()}/survey`;
+  const qr = await QRCode.toDataURL(link, { width: 400, margin: 2, errorCorrectionLevel: 'M' });
+  return { link, qr, expiresAt: null };
+}
 
 // ====== 2.1.2 Implement survey access through QR scan (Backend) ======
 // 400/404 invalid | 410 expired | 410 used
@@ -47,7 +60,7 @@ async function checkToken(token) {
   const row = await Link.findForAccess(t);
   if (!row)
     throw reject(404, 'invalid', 'This survey link is not valid. Please scan the QR code again.');
-  if (row.appointment_id != null && row.used_at)
+  if (row.used_at)
     throw reject(410, 'used', 'This survey link has already been used. Thank you for your feedback!');
   if (Number(row.is_expired))
     throw reject(410, 'expired', 'This survey link has expired. Please ask the office for a new QR code.');
@@ -71,9 +84,38 @@ export async function resolveSurveyLink(token) {
 // Nagbabalik ng function na nagre-release ng link kung pumalya ang pag-save.
 export async function consumeSurveyLink(token) {
   const row = await checkToken(token);
-  if (row.appointment_id == null) return async () => {}; // office QR: reusable
   const changed = await Link.markUsed(row.token);
   if (!changed)
     throw reject(410, 'used', 'This survey link has already been used. Thank you for your feedback!');
   return async () => { await Link.releaseUsed(row.token); };
+}
+
+// ====== Survey gate: reference number bago makasagot ======
+// Default na reference number para sa mga walk-in (palitan sa Backend/.env: WALKIN_REFERENCE)
+const walkInReference = () => String(process.env.WALKIN_REFERENCE || 'TOB-WALKIN').trim().toUpperCase();
+const WALKIN_HOURS_DAYS = 1; // ang walk-in token ay valid ng 1 araw at isang beses lang magagamit
+
+// 400 invalid | 404 not_found | 409 not_completed | 410 used
+export async function verifyReference(input) {
+  const ref = String(input ?? '').trim().toUpperCase();
+  if (!ref || ref.length > 40 || !/^[A-Z0-9-]+$/.test(ref))
+    throw reject(400, 'invalid', 'Please enter a valid reference number.');
+
+  // Walk-in: ang default reference number ng opisina
+  if (ref === walkInReference()) {
+    const token = newToken();
+    await Link.insertLink(token, null, WALKIN_HOURS_DAYS);
+    return { token, type: 'walkin' };
+  }
+
+  const a = await Appt.findByReference(ref);
+  if (!a)
+    throw reject(404, 'not_found', "We couldn't find an appointment with that reference number. Please check it and try again.");
+  if (a.status !== 'Completed')
+    throw reject(409, 'not_completed', 'The survey is only available once your appointment has been marked as Completed by the office.');
+  if (await Link.hasUsedLink(a.id))
+    throw reject(410, 'used', 'A survey has already been submitted for this appointment. Thank you for your feedback!');
+
+  const row = await activeRow(a.id, apptDays());
+  return { token: row.token, type: 'appointment', reference: a.reference };
 }

@@ -22,7 +22,7 @@ const fmtDate = (d) => {
     : dt.toLocaleDateString("en-PH", { year: "numeric", month: "long", day: "numeric" });
 };
 
-function Shell({ children }) {
+export function Shell({ children }) {
   return (
     <div className="landing">
       <div className="landing-wrap">

@@ -32,13 +32,18 @@ export const findForAccess = async (token) =>
 
 // Atomic: isang beses lang puwedeng gamitin ang appointment link.
 // Ang office-wide link (appointment_id NULL) ay hindi nagiging "used".
+// Atomic: isang beses lang puwedeng gamitin ang bawat link (appointment man o walk-in).
 export const markUsed = async (token) =>
   (await pool.query(
     `UPDATE survey_links SET used_at = NOW()
-      WHERE token = ? AND appointment_id IS NOT NULL
-        AND used_at IS NULL AND expires_at > NOW()`,
+      WHERE token = ? AND used_at IS NULL AND expires_at > NOW()`,
     [token]
   ))[0].affectedRows;
 
-export const releaseUsed = (token) =>
-  pool.query('UPDATE survey_links SET used_at = NULL WHERE token = ?', [token]);
+// May nakapagsagot na ba para sa appointment na ito?
+export const hasUsedLink = async (appointmentId) =>
+  (await pool.query(
+    'SELECT 1 FROM survey_links WHERE appointment_id = ? AND used_at IS NOT NULL LIMIT 1',
+    [appointmentId]
+  ))[0].length > 0;
+  

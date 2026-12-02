@@ -1,15 +1,20 @@
 import * as M from '../Models/surveyModel.js';
 import { validateSurvey } from './surveyValidation.js';
 import { consumeSurveyLink } from './surveyLinkService.js';
+import { HttpError } from './appointmentService.js';
 
 // 2.2.1 Implement survey form and response submission (Backend)
 export const createResponse = async (input) => {
+  // Bawal ang direktang submit nang walang na-verify na reference number
+  if (!input.token)
+    throw new HttpError(403, 'Please scan the QR code and enter your reference number to answer the survey.');
+
   const data = validateSurvey(input); // throws a 400 ValidationError when invalid
   const r = data.ratings || {};
   const sqd = (i) => (r[`SQD${i}`] !== undefined ? r[`SQD${i}`] : null);
 
   // 2.1.2: kung galing sa QR link, i-validate at i-mark as used (isang beses lang)
-  const release = input.token ? await consumeSurveyLink(input.token) : null;
+  const release = await consumeSurveyLink(input.token);
 
   try {
     const id = await M.insertResponse([

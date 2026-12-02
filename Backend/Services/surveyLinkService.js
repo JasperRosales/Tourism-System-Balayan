@@ -2,9 +2,10 @@ import crypto from 'crypto';
 import QRCode from 'qrcode';
 import * as Link from '../Models/surveyLinkModel.js';
 import * as Appt from '../Models/appointmentModel.js';
-import { HttpError } from './appointmentService.js';
+import { HttpError } from '../Utils/httpError.js';
 
 const baseUrl = () => (process.env.SURVEY_BASE_URL || 'http://localhost:5173').replace(/\/$/, '');
+const QR_OPTIONS = { width: 400, margin: 2, errorCorrectionLevel: 'M', color: { dark: '#0b3b3c', light: '#ffffff' } };
 const apptDays = () => Number(process.env.SURVEY_LINK_DAYS) || 14;
 
 const newToken = () => crypto.randomBytes(24).toString('base64url');
@@ -22,7 +23,7 @@ async function activeRow(appointmentId, days) {
 async function getOrCreate(appointmentId, days) {
   const row = await activeRow(appointmentId, days);
   const link = `${baseUrl()}/survey?token=${row.token}`;
-  const qr = await QRCode.toDataURL(link, { width: 400, margin: 2, errorCorrectionLevel: 'M' });
+  const qr = await QRCode.toDataURL(link, QR_OPTIONS);
   return { link, qr, expiresAt: row.expires_at };
 }
 
@@ -38,7 +39,7 @@ export async function linkForAppointment(reference) {
 // Kailangang ilagay ng bisita ang reference number (tingnan ang verifyReference).
 export async function linkForOffice() {
   const link = `${baseUrl()}/survey`;
-  const qr = await QRCode.toDataURL(link, { width: 400, margin: 2, errorCorrectionLevel: 'M' });
+  const qr = await QRCode.toDataURL(link, QR_OPTIONS);
   return { link, qr, expiresAt: null };
 }
 
@@ -99,6 +100,8 @@ export async function consumeSurveyLink(token) {
 // Default na reference number para sa mga walk-in (palitan sa Backend/.env: WALKIN_REFERENCE)
 const walkInReference = () => String(process.env.WALKIN_REFERENCE || 'TOB-WALKIN').trim().toUpperCase();
 const WALKIN_HOURS_DAYS = 1; // ang walk-in token ay valid ng 1 araw at isang beses lang magagamit
+
+export const isWalkInReference = (input) => String(input ?? '').trim().toUpperCase() === walkInReference();
 
 // 400 invalid | 404 not_found | 409 not_completed | 410 used
 export async function verifyReference(input) {

@@ -1,7 +1,7 @@
 import * as M from '../Models/surveyModel.js';
 import { validateSurvey } from './surveyValidation.js';
 import { consumeSurveyLink } from './surveyLinkService.js';
-import { HttpError } from './appointmentService.js';
+import { HttpError } from '../Utils/httpError.js';
 
 // 2.2.1 Implement survey form and response submission (Backend)
 export const createResponse = async (input) => {

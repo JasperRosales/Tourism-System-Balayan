@@ -1,5 +1,6 @@
 import * as M from '../Models/analyticsModel.js';
-import { HttpError } from './appointmentService.js';
+import { HttpError } from '../Utils/httpError.js';
+import { officeToday } from '../Utils/time.js';
 
 
 export const SUMMARY_STATUSES = [
@@ -8,10 +9,7 @@ export const SUMMARY_STATUSES = [
 
 const pad = (n) => String(n).padStart(2, '0');
 const toIso = (d) => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
-const todayStr = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-};
+const todayStr = () => officeToday(); // Philippine date, kahit UTC ang server
 
 function parseDate(value) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || '');

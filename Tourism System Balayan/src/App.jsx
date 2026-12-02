@@ -58,12 +58,21 @@ export default function App() {
       : 'home';
   });
 
-  // 2.1.2: token galing sa QR link (/survey?token=...)
-  const surveyToken = new URLSearchParams(window.location.search).get('token');
-
-  // Token na nakuha matapos ilagay ang reference number (Completed appointment o walk-in)
+  // Laging reference number muna bago ang survey. Ang token ay galing LAMANG
+  // sa SurveyGate (matapos ma-verify ang reference number), hindi sa URL.
   const [gateToken, setGateToken] = useState('');
-  const activeSurveyToken = surveyToken || gateToken;
+  const activeSurveyToken = gateToken;
+
+  // Kung may ?token= sa link (lumang QR/link), tanggalin ito sa address bar at huwag gamitin.
+  useEffect(() => {
+    if (window.location.search.includes('token=')) {
+      window.history.replaceState(
+        null,
+        '',
+        window.location.pathname + window.location.hash
+      );
+    }
+  }, []);
 
   const [step, setStep] = useState(1);
   const [form, setForm] = useState(empty);
@@ -98,12 +107,7 @@ export default function App() {
   // Open Survey.
   const goSurvey = (e) => {
     e?.preventDefault();
-
-    // Preserve token when opened through a QR survey URL.
-    if (!window.location.search.includes('token=')) {
-      window.history.replaceState(null, '', '/#survey');
-    }
-
+    window.history.replaceState(null, '', '/#survey');
     setView('survey');
   };
 
@@ -143,7 +147,7 @@ export default function App() {
         />
       )}
 
-      {/* NAVIGATION (nakatago sa QR survey page dahil may sarili itong header) */}
+      {/* NAVIGATION (nakatago kapag nasa loob na ng survey matapos ang reference number) */}
       {view !== 'home' && !(view === 'survey' && activeSurveyToken) && (
         <header className="topbar">
           <div
@@ -205,7 +209,7 @@ export default function App() {
         </header>
       )}
 
-      {/* SURVEY */}
+      {/* SURVEY: reference number muna, saka lang ang survey */}
       {view === 'survey' && (
         <div className="csm-page">
           {activeSurveyToken

@@ -84,7 +84,7 @@ export default function AppointmentForm({ form, setForm, onNext }) {
   const Err = ({ k }) => (errors[k] ? <p className="err" role="alert">{errors[k]}</p> : null);
 
   return (
-    <div className="layout">
+    <div className="layout appointment-layout">
       <div className="col">
         <section>
           <h2><b>01</b> Visitor type</h2>
@@ -158,7 +158,14 @@ export default function AppointmentForm({ form, setForm, onNext }) {
               <Err k="email" />
             </label>
             <label className="field">Mobile number *
-              <input inputMode="tel" placeholder="09XX XXX XXXX" value={form.mobile} onChange={(e) => set({ mobile: e.target.value })} />
+              <input
+                type="tel"
+                inputMode="numeric"
+                maxLength={11}
+                placeholder="09XX XXX XXXX"
+                value={form.mobile}
+                onChange={(e) => set({ mobile: e.target.value.replace(/\D/g, '').slice(0, 11) })}
+              />
               <Err k="mobile" />
             </label>
           </div>

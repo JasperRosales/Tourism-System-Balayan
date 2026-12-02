@@ -157,8 +157,13 @@ await q(`CREATE TABLE IF NOT EXISTS survey_responses (
   sqd7 TINYINT NOT NULL,
   sqd8 TINYINT NOT NULL,
   suggestions VARCHAR(1000) NULL,
+  response_type VARCHAR(30) NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 )`);
+{
+  const c = await columnMap(DB, 'survey_responses');
+  await ensureColumn('survey_responses', c, 'response_type', 'VARCHAR(30) NULL');
+}
 
 // ---- survey_links (QR Code Generation)
 if (await tableExists(DB, 'survey_links') && !(await columnMap(DB, 'survey_links')).token) {

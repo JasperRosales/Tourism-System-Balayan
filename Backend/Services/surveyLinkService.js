@@ -80,14 +80,19 @@ export async function resolveSurveyLink(token) {
   };
 }
 
+// Uri ng sagot batay sa link: may appointment = online, kung wala = walk-in.
+const responseTypeFor = (row) =>
+  row.appointment_id == null ? 'Walk-in' : 'Online Appointment';
+
 // Tinatawag ng survey submission para i-consume ang link.
-// Nagbabalik ng function na nagre-release ng link kung pumalya ang pag-save.
+// Nagbabalik ng type at function na nagre-release ng link kung pumalya ang pag-save.
 export async function consumeSurveyLink(token) {
   const row = await checkToken(token);
   const changed = await Link.markUsed(row.token);
   if (!changed)
     throw reject(410, 'used', 'This survey link has already been used. Thank you for your feedback!');
-  return async () => { await Link.releaseUsed(row.token); };
+  const release = async () => { await Link.releaseUsed(row.token); };
+  return { release, type: responseTypeFor(row) };
 }
 
 // ====== Survey gate: reference number bago makasagot ======

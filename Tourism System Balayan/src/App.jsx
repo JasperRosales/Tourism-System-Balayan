@@ -213,7 +213,21 @@ export default function App() {
       {view === 'survey' && (
         <div className="csm-page">
           {activeSurveyToken
-            ? <SurveyLanding token={activeSurveyToken} />
+            ? <SurveyLanding
+                token={activeSurveyToken}
+                navActions={{
+                  onHome: (e) => {
+                    e.preventDefault();
+                    goHome();
+                  },
+                  onSurvey: goSurvey,
+                  onBook: goBook,
+                  onTrack: (e) => {
+                    e.preventDefault();
+                    goTrack();
+                  },
+                }}
+              />
             : <SurveyGate onVerified={setGateToken} onBack={goHome} />}
         </div>
       )}

@@ -1,4 +1,4 @@
-export const CLIENT_TYPES = ["Citizen", "Business", "Government (Employee or another agency)"];
+export const CLIENT_TYPES = ["Citizen", "Student", "Business", "Government (Employee or another agency)"];
 export const SEX = ["Male", "Female"];
 
 export const CC1 = [

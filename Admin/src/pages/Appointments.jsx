@@ -16,6 +16,7 @@ const STATUSES = [
   'Cancelled',
 ];
 
+const REVIEWABLE_STATUSES = ['Pending', 'Rescheduled'];
 const PAGE_SIZE = 7;
 
 const getValidDate = (value) => {
@@ -223,16 +224,16 @@ export default function Appointments() {
   }, [search, date, service, status]);
 
  // [Breakdown 1.2.2] Implement appointment review, approval, and confirmation
- // Frontend: open the confirmation prompt (Pending only)
+ // Frontend: open the confirmation prompt for Pending or Rescheduled requests
  const handleConfirm = () => {
-  if (!selected || selected.status !== 'Pending') return;
+  if (!selected || !REVIEWABLE_STATUSES.includes(selected.status)) return;
   setConfirmOpen(true);
 };
 
 // [Breakdown 1.2.2] Implement appointment review, approval, and confirmation
 // Frontend: call the confirm API and refresh the list
 const executeConfirm = async () => {
-  if (!selected || selected.status !== 'Pending') return;
+  if (!selected || !REVIEWABLE_STATUSES.includes(selected.status)) return;
 
   setActionLoading(true);
   setError('');
@@ -257,7 +258,7 @@ const executeConfirm = async () => {
   // [Breakdown 1.2.2] Implement appointment review, approval, and confirmation
   // Frontend: decline requires a reason/remarks; sends it to the client
   const handleDecline = async () => {
-    if (!selected || selected.status !== 'Pending') return;
+    if (!selected || !REVIEWABLE_STATUSES.includes(selected.status)) return;
 
     if (!remarks.trim()) {
       setError('Please provide remarks before declining.');
@@ -419,10 +420,16 @@ const executeConfirm = async () => {
     <div className="confirm-modal">
       <div className="confirm-modal-icon">!</div>
 
-      <h2>Confirm Appointment</h2>
+      <h2>
+        {selected.status === 'Rescheduled'
+          ? 'Confirm Rescheduled Appointment'
+          : 'Confirm Appointment'}
+      </h2>
 
       <p>
-        Are you sure you want to confirm appointment
+        {selected.status === 'Rescheduled'
+          ? 'Confirm the new schedule for appointment'
+          : 'Are you sure you want to confirm appointment'}
         <strong> {selected.reference}</strong>?
       </p>
 
@@ -450,7 +457,11 @@ const executeConfirm = async () => {
           onClick={executeConfirm}
           disabled={actionLoading}
         >
-          {actionLoading ? 'Processing...' : 'Yes, confirm'}
+          {actionLoading
+            ? 'Processing...'
+            : selected.status === 'Rescheduled'
+              ? 'Confirm new schedule'
+              : 'Yes, confirm'}
         </button>
       </div>
     </div>
@@ -651,7 +662,7 @@ const executeConfirm = async () => {
                 </div>
               )}
 
-              {selected.status === 'Pending' ? (
+              {REVIEWABLE_STATUSES.includes(selected.status) ? (
                 <>
                   <label className="remarks-field">
                     Remarks (required when declining)
@@ -672,7 +683,9 @@ const executeConfirm = async () => {
                     >
                       {actionLoading
                         ? 'Processing...'
-                        : 'Confirm appointment'}
+                        : selected.status === 'Rescheduled'
+                          ? 'Confirm new schedule'
+                          : 'Confirm appointment'}
                     </button>
 
                     <button

@@ -22,16 +22,30 @@ const fmtDate = (d) => {
     : dt.toLocaleDateString("en-PH", { year: "numeric", month: "long", day: "numeric" });
 };
 
-export function Shell({ children }) {
+export function Shell({ children, wide = false, navActions }) {
   return (
-    <div className="landing">
+    <div className={`landing${wide ? " landing-form" : ""}`}>
       <div className="landing-wrap">
         <div className="landing-brand">
-          <img src="/balayanlogo.png" alt="" />
-          <div className="brand">
-            <strong>Tourism Balayan</strong>
-            <small>MUNICIPALITY OF BALAYAN · PROVINCE OF BATANGAS</small>
+          <div className="survey-brand">
+            <img src="/balayanlogo.png" alt={wide ? "Visit Balayan logo" : ""} />
+            <div className="survey-brand-copy">
+              <strong>{wide ? "Visit Balayan" : "Tourism Balayan"}</strong>
+              <small>
+                {wide
+                  ? "Tourism Office of Balayan"
+                  : "MUNICIPALITY OF BALAYAN · PROVINCE OF BATANGAS"}
+              </small>
+            </div>
           </div>
+          {wide && (
+            <nav className="survey-header-nav" aria-label="Main navigation">
+              <a href="/" onClick={navActions.onHome}>Home</a>
+              <a href="/#survey" aria-current="page" onClick={navActions.onSurvey}>Survey</a>
+              <a href="#book" onClick={navActions.onBook}>Book Appointment</a>
+              <a href="#track" onClick={navActions.onTrack}>Track Appointment</a>
+            </nav>
+          )}
         </div>
         {children}
       </div>
@@ -39,7 +53,7 @@ export function Shell({ children }) {
   );
 }
 
-export default function SurveyLanding({ token }) {
+export default function SurveyLanding({ token, navActions }) {
   const [state, setState] = useState({ status: "loading" }); // loading | ready | blocked
   const [started, setStarted] = useState(false);
   const [done, setDone] = useState(false);
@@ -85,7 +99,7 @@ export default function SurveyLanding({ token }) {
 
   if (done) {
     return (
-      <Shell>
+      <Shell wide navActions={navActions}>
         <div className="landing-card landing-status" role="status">
           <div className="landing-icon is-ok" aria-hidden="true">✓</div>
           <h2>Thank you!</h2>
@@ -99,12 +113,14 @@ export default function SurveyLanding({ token }) {
 
   if (started) {
     return (
-      <SurveyForm
-        token={token}
-        hideHero
-        initial={{ service: info.service || "", date: info.date ? String(info.date).slice(0, 10) : "" }}
-        onSubmitted={() => setDone(true)}
-      />
+      <Shell wide navActions={navActions}>
+        <SurveyForm
+          token={token}
+          hideHero
+          initial={{ service: info.service || "", date: info.date ? String(info.date).slice(0, 10) : "" }}
+          onSubmitted={() => setDone(true)}
+        />
+      </Shell>
     );
   }
 

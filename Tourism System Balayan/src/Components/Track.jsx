@@ -9,7 +9,7 @@ import { fmtTime, shortDate, fmtStamp } from '../utils.js';
 const STATUS_HELP = [
   ['Pending', 'Waiting for the office to review.'],
   ['Confirmed', 'Your slot is reserved.'],
-  ['Rescheduled', 'Moved to a new date or time.'],
+  ['Rescheduled', 'Your new schedule is waiting for the office to confirm.'],
   ['Declined', 'The office could not accept it. See remarks.'],
   ['Cancelled', 'Cancelled by you or the office.'],
   ['Completed', 'Your visit is done.'],
@@ -73,7 +73,12 @@ export default function Track({ initialRef, flash, onChange }) {
                   <div className="item"><small>Visitor type</small><b>{appt.visitorType}</b></div>
                 </div>
                 <div className="item"><small>Name</small><b>{appt.fullName}</b></div>
-                {appt.officeRemarks && <div className="item"><small>Office remarks</small><span>{appt.officeRemarks}</span></div>}
+                {appt.officeRemarks && (
+                  <div className="office-remarks-notice" role="note">
+                    <strong>Office remarks</strong>
+                    <p>{appt.officeRemarks}</p>
+                  </div>
+                )}
                 <div className="divider" />
                 <div className="btnrow">
                   <button className="btn dark" disabled={!appt.canChange} onClick={() => onChange(appt.reference)}>Reschedule</button>
@@ -106,8 +111,11 @@ export default function Track({ initialRef, flash, onChange }) {
             ))}
           </div>
           <div className="help-card">
-            <b>Can’t find your reference number?</b>
-            <p>Check the SMS or email we sent after you submitted your request, or contact the Tourism Office.</p>
+            <b>Reminder</b>
+            <p>
+              Keep your reference number safe. You’ll need it to check your appointment status,
+              read office updates, reschedule, or cancel. Return to this page for the latest information.
+            </p>
           </div>
         </aside>
       </div>

@@ -1,7 +1,7 @@
 // Business rules for service and availability setup (1.2.1).
 
 import * as M from '../Models/serviceModel.js';
-import { HttpError } from './appointmentService.js';
+import { HttpError } from '../Utils/httpError.js';
 
 // Convert and validate service ID
 function validateId(id) {
@@ -274,11 +274,16 @@ export async function createBlockedDate(data) {
     throw new HttpError(404, 'Service not found.');
   }
 
-  return M.createBlockedDate({
-    service_id: serviceId,
-    date,
-    label: label || null
-  });
+  try {
+    return await M.createBlockedDate({
+      service_id: serviceId,
+      date,
+      label: label || null
+    });
+  } catch (e) {
+    if (e.code === 'ER_DUP_ENTRY') throw new HttpError(409, 'That date is already blocked for this service.');
+    throw e;
+  }
 }
 
 // [Breakdown 1.2.1] Implement service and availability setup

@@ -1,11 +1,12 @@
-const API = import.meta.env.VITE_API_URL || '/api';
+// Iisang backend para sa appointments at survey (port 3001; /api ay naka-proxy sa Vite).
+export const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
 async function request(path, options) {
   let res;
   try {
-    res = await fetch(`${API}${path}`, options);
+    res = await fetch(`${API_BASE}${path}`, options);
   } catch {
-    throw new Error("We couldn't reach the server. Please check your connection and try again.");
+    throw new Error("We couldn't reach the server. Check your connection and try again.");
   }
 
   let data = null;
@@ -16,34 +17,42 @@ async function request(path, options) {
   }
 
   if (!res.ok) {
-    throw Object.assign(new Error(data?.error || data?.message || 'Request failed'), { errors: data?.errors });
+    throw Object.assign(new Error(data?.error || data?.message || 'Request failed'), {
+      status: res.status,
+      errors: data?.errors,
+      reason: data?.reason,
+    });
   }
-  if (data === null) {
-    throw new Error('The server sent an unexpected response. Please try again later.');
-  }
+  if (data === null) throw new Error('The server sent an unexpected response. Please try again later.');
   return data;
 }
 
-// [Breakdown 1.1.1] Implement appointment request submission
-// Frontend: load services for the form
+const json = (method, body) => ({
+  method,
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(body),
+});
+
+// [1.1.1] Services with their schedule (for the booking form)
 export const getServices = () => request('/services');
-// [Breakdown 1.1.2] Implement appointment availability checking
-// Frontend: load day availability for a service and month
-export const getAvailability = (serviceId, month) => request(`/availability?serviceId=${serviceId}&month=${month}`);
-// [Breakdown 1.1.2] Implement appointment availability checking
-// Frontend: load time slots for a service and date
-export const getSlots = (serviceId, date) => request(`/slots?serviceId=${serviceId}&date=${date}`);
-const json = (method, body) => ({ method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-// [Breakdown 1.1.3] Implement appointment status tracking, rescheduling, and cancellation
-// Frontend: track by reference number
+// Earliest open slot for each service (home page)
+export const getOpenings = () => request('/openings');
+// [1.1.2] Day availability for a month, and time slots for a day
+export const getAvailability = (serviceId, month) =>
+  request(`/availability?serviceId=${encodeURIComponent(serviceId)}&month=${month}`);
+export const getSlots = (serviceId, date) =>
+  request(`/slots?serviceId=${encodeURIComponent(serviceId)}&date=${date}`);
+// [1.1.1] Submit the appointment request
+export const createAppointment = (body) => request('/appointments', json('POST', body));
+// [1.1.3] Track, reschedule and cancel (changes need the booking mobile number)
 export const getAppointment = (reference) => request(`/appointments/${encodeURIComponent(reference.trim())}`);
-// [Breakdown 1.1.3] Implement appointment status tracking, rescheduling, and cancellation
-// Frontend: reschedule request
-export const rescheduleAppointment = (reference, body) => request(`/appointments/${encodeURIComponent(reference)}/reschedule`, json('PATCH', body));
-// [Breakdown 1.1.3] Implement appointment status tracking, rescheduling, and cancellation
-// Frontend: cancel request
-export const cancelAppointment = (reference, body) => request(`/appointments/${encodeURIComponent(reference)}/cancel`, json('PATCH', body));
-// [Breakdown 1.1.1] Implement appointment request submission
-// Frontend: submit the appointment request
-export const createAppointment = (body) =>
-  request('/appointments', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+export const rescheduleAppointment = (reference, body) =>
+  request(`/appointments/${encodeURIComponent(reference)}/reschedule`, json('PATCH', body));
+export const cancelAppointment = (reference, body) =>
+  request(`/appointments/${encodeURIComponent(reference)}/cancel`, json('PATCH', body));
+
+// 2.1.2 Survey access: reference number -> one-time token, then resolve that token
+export const verifySurveyReference = (reference) => request('/survey/access/verify', json('POST', { reference }));
+export const resolveSurveyLink = (token) => request(`/survey/access/${encodeURIComponent(token)}`);
+// 2.2.1 Submit the CSM survey
+export const submitSurvey = (body) => request('/survey', json('POST', body));

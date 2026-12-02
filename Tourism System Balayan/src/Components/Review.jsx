@@ -1,18 +1,36 @@
+// [Breakdown 1.1.1] Review step: shows everything once more, then submits the request
 import { useState } from 'react';
 import { createAppointment } from '../api.js';
-import { fmtTime, addHour, longDate } from '../utils.js';
+import { addMinutes, fmtTime, longDate } from '../utils.js';
 
-// [Breakdown 1.1.1] Implement appointment request submission
-// Frontend: review step before submitting; shows server-side errors when a request cannot be accepted
-// TODO [Breakdown 1.1.2]: the end time is computed with addHour (assumes 1-hour slots); use the service slot_minutes once the API exposes it.
+function Group({ title, onEdit, children }) {
+  return (
+    <section className="review-group">
+      <div className="review-group-head">
+        <h2>{title}</h2>
+        <button type="button" className="text-btn" onClick={onEdit}>Edit</button>
+      </div>
+      <dl className="review-list">{children}</dl>
+    </section>
+  );
+}
+
+function Item({ label, children }) {
+  return (
+    <div>
+      <dt>{label}</dt>
+      <dd>{children}</dd>
+    </div>
+  );
+}
+
 export default function Review({ form, onEdit, onDone }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  // [Breakdown 1.1.1] Implement appointment request submission
-  // Frontend: send the request (createAppointment) and handle errors
   const submit = async () => {
-    setBusy(true); setError('');
+    setBusy(true);
+    setError('');
     try {
       onDone(await createAppointment(form));
     } catch (e) {
@@ -21,55 +39,46 @@ export default function Review({ form, onEdit, onDone }) {
     }
   };
 
-  const Block = ({ title, children }) => (
-    <section className="card">
-      <div className="row"><h2>{title}</h2><button className="link" onClick={onEdit}>Edit</button></div>
-      {children}
-    </section>
-  );
-  const Item = ({ k, v }) => <div className="item"><small>{k}</small><b>{v}</b></div>;
+  const end = addMinutes(form.time, Number(form.slotMinutes) || 60);
 
   return (
-    <div className="layout">
-      <div className="col">
-        <Block title="Visitor type"><b>{form.visitorType}</b></Block>
-        <Block title="Appointment details">
-          <div className="three">
-            <Item k="Service" v={form.serviceName} />
-            <Item k="Date" v={longDate(form.date)} />
-            <Item k="Time" v={`${fmtTime(form.time)} – ${fmtTime(addHour(form.time))}`} />
-          </div>
-          <Item k="Purpose of visit" v={form.purpose} />
-        </Block>
-        <Block title="Contact details">
-          <div className="three">
-            <Item k="Full name" v={form.fullName} />
-            <Item k="Mobile number" v={form.mobile} />
-            <Item k="Email address" v={form.email || '—'} />
-          </div>
-        </Block>
+    <div className="booking-grid">
+      <div className="booking-main review">
+        <Group title="Appointment" onEdit={onEdit}>
+          <Item label="Service">{form.serviceName}</Item>
+          <Item label="Date">{longDate(form.date)}</Item>
+          <Item label="Time">{fmtTime(form.time)} to {fmtTime(end)}</Item>
+          <Item label="Visitor">{form.visitorType}</Item>
+          <Item label="Purpose">{form.purpose}</Item>
+        </Group>
+        <Group title="Contact details" onEdit={onEdit}>
+          <Item label="Name">{form.fullName}</Item>
+          <Item label="Mobile">{form.mobile}</Item>
+          <Item label="Email">{form.email || 'Not given'}</Item>
+        </Group>
 
-        <p className="notice">Submitting this form sends a <b>request</b>. Your appointment is only confirmed once the Tourism Office approves it. We will use your contact details to update you.</p>
-        {error && <p className="err" role="alert">{error}</p>}
-        <div className="actions">
-          <button className="btn outline" onClick={onEdit} disabled={busy}>Back to edit</button>
-          <button className="btn primary" onClick={submit} disabled={busy}>{busy ? 'Submitting…' : 'Submit request'}</button>
+        <p className="notice">
+          This sends a <strong>request</strong>. Your appointment is set once the Tourism Office confirms
+          it, and you can check the status anytime with your reference number.
+        </p>
+        {error && <p className="notice notice-error" role="alert">{error}</p>}
+
+        <div className="form-actions">
+          <button type="button" className="btn btn-outline" onClick={onEdit} disabled={busy}>Back</button>
+          <button type="button" className="btn btn-primary" onClick={submit} disabled={busy}>
+            {busy ? 'Sending request…' : 'Send request'}
+          </button>
         </div>
       </div>
 
-      <aside>
-        <div className="summary">
-          <h3>What happens next</h3>
-          <p>Here is how your request moves through the office.</p>
-          <ol className="next">
-            <li><b>You submit</b>You receive a reference number. Status: Pending.</li>
-            <li><b>Office reviews</b>Staff confirm, decline or suggest another time.</li>
-            <li><b>You get an update</b>Check the status anytime using your reference number.</li>
+      <aside className="booking-aside">
+        <div className="panel next-steps">
+          <h2>What happens next</h2>
+          <ol>
+            <li><strong>You get a reference number.</strong> Your request starts as Pending.</li>
+            <li><strong>The office reviews it.</strong> Staff confirm it or explain why they can’t.</li>
+            <li><strong>You check the status.</strong> Use your reference number on Track a booking.</li>
           </ol>
-        </div>
-        <div className="tips">
-          <h3>Need to change something later?</h3>
-          <p>You can reschedule or cancel from the Track appointment page, as long as the office has not yet closed your request.</p>
         </div>
       </aside>
     </div>

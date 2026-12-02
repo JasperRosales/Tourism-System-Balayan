@@ -1,155 +1,107 @@
-import { useEffect, useState } from "react";
-import { resolveSurveyLink } from "./api.js";
-import SurveyForm from "./SurveyForm.jsx";
+// 2.1.2 Survey access: checks the one-time token, then shows the intro, the form and the thank-you
+import { useEffect, useState } from 'react';
+import { resolveSurveyLink } from '../api.js';
+import { Link } from '../Components/Link.jsx';
+import { longDate, today } from '../utils.js';
+import SurveyForm from './SurveyForm.jsx';
+import '../styles/survey.css';
 
-// 2.1.2 Implement survey access through QR scan (Frontend)
-const MESSAGES = {
-  invalid: { icon: "!", tone: "is-error", title: "Invalid survey link",
-    text: "This survey link is not valid. Please scan the QR code again, or ask the office for a new one." },
-  expired: { icon: "!", tone: "is-warn", title: "This link has expired",
-    text: "The survey link you scanned is no longer active. Please ask the office for a new QR code." },
-  used: { icon: "✓", tone: "is-ok", title: "Survey already submitted",
-    text: "This survey link has already been used. Thank you for your feedback!" },
-  network: { icon: "!", tone: "is-warn", title: "Can't connect",
-    text: "We couldn't reach the server. Please check your connection and try again." },
+const BLOCKED = {
+  invalid: ['This survey link isn’t valid', 'Enter your reference number again to get a fresh one.'],
+  expired: ['This survey link has expired', 'Enter your reference number again, or ask the office for help.'],
+  used: ['You already answered this survey', 'Thank you! Each visit can be rated once.'],
+  network: ['We couldn’t reach the server', 'Check your connection and try again.'],
 };
 
-const fmtDate = (d) => {
-  if (!d) return "";
-  const dt = new Date(`${String(d).slice(0, 10)}T00:00:00`);
-  return Number.isNaN(dt.getTime())
-    ? d
-    : dt.toLocaleDateString("en-PH", { year: "numeric", month: "long", day: "numeric" });
-};
-
-export function Shell({ children, wide = false, navActions }) {
+function StatusPanel({ tone, title, children }) {
   return (
-    <div className={`landing${wide ? " landing-form" : ""}`}>
-      <div className="landing-wrap">
-        <div className="landing-brand">
-          <div className="survey-brand">
-            <img src="/balayanlogo.png" alt={wide ? "Visit Balayan logo" : ""} />
-            <div className="survey-brand-copy">
-              <strong>{wide ? "Visit Balayan" : "Tourism Balayan"}</strong>
-              <small>
-                {wide
-                  ? "Tourism Office of Balayan"
-                  : "MUNICIPALITY OF BALAYAN · PROVINCE OF BATANGAS"}
-              </small>
-            </div>
-          </div>
-          {wide && (
-            <nav className="survey-header-nav" aria-label="Main navigation">
-              <a href="/" onClick={navActions.onHome}>Home</a>
-              <a href="/#survey" aria-current="page" onClick={navActions.onSurvey}>Survey</a>
-              <a href="#book" onClick={navActions.onBook}>Book Appointment</a>
-              <a href="#track" onClick={navActions.onTrack}>Track Appointment</a>
-            </nav>
-          )}
-        </div>
+    <div className="page survey-page">
+      <div className={`panel survey-status is-${tone}`} role="status">
+        <h1>{title}</h1>
         {children}
       </div>
     </div>
   );
 }
 
-export default function SurveyLanding({ token, navActions }) {
-  const [state, setState] = useState({ status: "loading" }); // loading | ready | blocked
-  const [started, setStarted] = useState(false);
-  const [done, setDone] = useState(false);
+export default function SurveyLanding({ token, onRestart }) {
+  const [state, setState] = useState({ status: 'loading' });
+  const [stage, setStage] = useState('intro'); // intro | form | done
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    let cancelled = false;
+    let active = true;
     resolveSurveyLink(token)
-      .then((info) => !cancelled && setState({ status: "ready", info }))
-      .catch((err) => !cancelled && setState({ status: "blocked", reason: err.reason || "invalid" }));
-    return () => { cancelled = true; };
+      .then((info) => { if (active) setState({ status: 'ready', info }); })
+      .catch((err) => { if (active) setState({ status: 'blocked', reason: err.reason || 'invalid' }); });
+    return () => { active = false; };
   }, [token, attempt]);
 
-  if (state.status === "loading") {
+  if (state.status === 'loading') {
+    return <StatusPanel tone="info" title="Opening your survey…"><div className="spinner" /></StatusPanel>;
+  }
+
+  if (state.status === 'blocked') {
+    const [title, text] = BLOCKED[state.reason] || BLOCKED.invalid;
     return (
-      <Shell>
-        <div className="landing-card landing-status" role="status" aria-live="polite">
-          <div className="landing-spinner" />
-          <p>Checking your survey link…</p>
-        </div>
-      </Shell>
+      <StatusPanel tone={state.reason === 'used' ? 'ok' : 'warn'} title={title}>
+        <p>{text}</p>
+        {state.reason === 'network' ? (
+          <button type="button" className="btn btn-primary"
+            onClick={() => { setState({ status: 'loading' }); setAttempt((n) => n + 1); }}>
+            Try again
+          </button>
+        ) : state.reason !== 'used' && (
+          <button type="button" className="btn btn-primary" onClick={onRestart}>Enter my reference number</button>
+        )}
+      </StatusPanel>
     );
   }
 
-  if (state.status === "blocked") {
-    const m = MESSAGES[state.reason] || MESSAGES.invalid;
+  if (stage === 'done') {
     return (
-      <Shell>
-        <div className="landing-card landing-status" role="alert">
-          <div className={`landing-icon ${m.tone}`} aria-hidden="true">{m.icon}</div>
-          <h2>{m.title}</h2>
-          <p>{m.text}</p>
-          {state.reason === "network" && (
-            <button type="button" className="btn btn-primary"
-              onClick={() => { setState({ status: "loading" }); setAttempt((n) => n + 1); }}>
-              Try again
-            </button>
-          )}
-        </div>
-      </Shell>
-    );
-  }
-
-  if (done) {
-    return (
-      <Shell wide navActions={navActions}>
-        <div className="landing-card landing-status" role="status">
-          <div className="landing-icon is-ok" aria-hidden="true">✓</div>
-          <h2>Thank you!</h2>
-          <p>Your feedback has been submitted. It helps us serve you better.</p>
-        </div>
-      </Shell>
+      <StatusPanel tone="ok" title="Salamat po! Your answers are in.">
+        <p>The Tourism Office reads every response. It helps us serve the next visitor better.</p>
+        <Link to="/" className="btn btn-outline">Back to Visit Balayan</Link>
+      </StatusPanel>
     );
   }
 
   const { info } = state;
-
-  if (started) {
-    return (
-      <Shell wide navActions={navActions}>
-        <SurveyForm
-          token={token}
-          hideHero
-          initial={{ service: info.service || "", date: info.date ? String(info.date).slice(0, 10) : "" }}
-          onSubmitted={() => setDone(true)}
-        />
-      </Shell>
-    );
-  }
+  const visitDate = info.date ? String(info.date).slice(0, 10) : '';
 
   return (
-    <Shell>
-      <div className="landing-card">
-        <h1>Help us serve you better.</h1>
-        <p>
-          This Client Satisfaction Measurement (CSM) tracks the customer experience of government
-          offices. Your feedback on your recently concluded transaction will help this office
-          provide a better service. It only takes a few minutes.
+    <div className="page survey-page">
+      <div className="survey-head">
+        <h1>Client Satisfaction Measurement</h1>
+        <p className="lede">
+          Tell us about the transaction you just finished. Your answers help this office provide a better service.
         </p>
-
-        {(info.service || info.date) && (
-          <dl className="landing-details">
-            {info.service && <div><dt>Service availed</dt><dd>{info.service}</dd></div>}
-            {info.date && <div><dt>Date</dt><dd>{fmtDate(info.date)}</dd></div>}
+        {(info.service || visitDate) && (
+          <dl className="survey-visit">
+            {info.service && <div><dt>Service</dt><dd>{info.service}</dd></div>}
+            {visitDate && <div><dt>Visit date</dt><dd>{longDate(visitDate)}</dd></div>}
+            {info.reference && <div><dt>Reference</dt><dd>{info.reference}</dd></div>}
           </dl>
         )}
-
-        <p className="confidential">
-          <strong>Confidentiality notice:</strong> Personal information shared will be kept
-          confidential and you always have the option to not answer this form.
-        </p>
-
-        <button type="button" className="btn btn-primary" onClick={() => setStarted(true)}>
-          Start survey
-        </button>
       </div>
-    </Shell>
+
+      {stage === 'intro' ? (
+        <div className="panel survey-start">
+          <p>
+            It takes about five minutes. Personal details are optional and kept confidential, and you can
+            stop anytime.
+          </p>
+          <button type="button" className="btn btn-primary" onClick={() => setStage('form')}>Begin</button>
+        </div>
+      ) : (
+        <SurveyForm
+          token={token}
+          // A future date would fail validation, so only pre-fill a real past or present visit
+          initial={{ service: info.service || '', date: visitDate && visitDate <= today() ? visitDate : '' }}
+          onSubmitted={() => { setStage('done'); window.scrollTo({ top: 0 }); }}
+        />
+      )}
+    </div>
   );
 }

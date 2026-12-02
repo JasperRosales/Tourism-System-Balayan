@@ -1,15 +1,29 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import * as A from '../Models/adminModel.js';
-import { HttpError } from './appointmentService.js';
+import { HttpError } from '../Utils/httpError.js';
+import { clear, hit, isLimited, tooMany } from '../Utils/rateLimit.js';
 
-// [Breakdown 1.3.1] Implement personnel authentication and role-based access
-// Backend: checks username/password (bcrypt) and issues an 8-hour JWT containing id, role and name
-// TODO [Breakdown 1.3.1]: no login rate limiting / lockout; add before going live.
-export async function login(username, password) {
+// Limits for wrong passwords (per IP for login, per account for the Services password)
+const LOGIN = { max: 10, window: 15 * 60 };
+const SERVICES = { max: 5, window: 15 * 60 };
+
+// Para pareho ang tagal ng sagot kahit walang ganoong username (iwas username guessing)
+const DUMMY_HASH = bcrypt.hashSync('timing-equalizer', 10);
+
+// [Breakdown 1.3.1] Checks username/password (bcrypt) and issues an 8-hour JWT containing id, role and name
+export async function login(username, password, ip = 'unknown') {
+  const key = `login:${ip}`;
+  if (await isLimited(key, LOGIN.max))
+    throw tooMany('Too many failed sign-in attempts. Please wait 15 minutes and try again.');
+
   const admin = await A.findByUsername(String(username || '').trim());
-  const ok = admin && (await bcrypt.compare(String(password || ''), admin.password_hash));
-  if (!ok) throw new HttpError(401, 'Incorrect username or password.');
+  const ok = await bcrypt.compare(String(password || ''), admin?.password_hash || DUMMY_HASH);
+  if (!admin || !ok) {
+    await hit(key, LOGIN.window);
+    throw new HttpError(401, 'Incorrect username or password.');
+  }
+  await clear(key);
 
   const token = jwt.sign(
     { id: admin.id, role: admin.role, name: admin.full_name },
@@ -28,9 +42,15 @@ export async function createServicesAccessToken(password, admin) {
     throw new HttpError(400, 'Services password must be at least 8 characters.');
   }
 
+  const key = `services:${admin.id}`;
+  if (await isLimited(key, SERVICES.max))
+    throw tooMany('Too many wrong passwords. Please wait 15 minutes and try again.');
+
   if (!(await bcrypt.compare(password, passwordHash))) {
+    await hit(key, SERVICES.window);
     throw new HttpError(401, 'Incorrect Services & Availability password.');
   }
+  await clear(key);
 
   return jwt.sign(
     { id: admin.id, scope: 'services:manage' },

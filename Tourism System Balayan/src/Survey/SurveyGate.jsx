@@ -1,24 +1,23 @@
-import { useState } from "react";
-import { verifySurveyReference } from "./api.js";
-import { Shell } from "./SurveyLanding.jsx";
+// Survey gate: the visitor enters a Completed appointment's reference number (or the office's
+// walk-in number) and gets a one-time survey token.
+import { useState } from 'react';
+import { verifySurveyReference } from '../api.js';
+import '../styles/survey.css';
 
-// Hinihingi ang reference number ng appointment (Completed) o ang walk-in reference bago ang survey.
-export default function SurveyGate({ onVerified, onBack }) {
-  const [reference, setReference] = useState("");
-  const [error, setError] = useState("");
+export default function SurveyGate({ onVerified }) {
+  const [reference, setReference] = useState('');
+  const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
   const submit = async (e) => {
     e.preventDefault();
     const value = reference.trim();
-    if (!value) {
-      setError("Please enter your reference number.");
-      return;
-    }
+    if (!value) return setError('Enter your reference number.');
     setBusy(true);
-    setError("");
+    setError('');
     try {
       const data = await verifySurveyReference(value);
+      if (!data.token) throw new Error('We couldn’t check that number. Please try again.');
       onVerified(data.token);
     } catch (err) {
       setError(err.message);
@@ -27,44 +26,46 @@ export default function SurveyGate({ onVerified, onBack }) {
   };
 
   return (
-    <Shell>
-      <div className="landing-card">
-        <h1>Before we begin</h1>
-        <p>
-          Please enter the reference number of your appointment to answer our survey.
-          The survey is available once your appointment has been marked as Completed.
+    <div className="page survey-page survey-gate">
+      <div className="survey-gate-copy">
+        <h1>Rate your visit</h1>
+        <p className="lede">
+          Five minutes of your time helps the Tourism Office serve every visitor better. This is the
+          government’s Client Satisfaction Measurement (CSM) survey.
         </p>
+        <ul className="survey-facts">
+          <li>Questions about you are optional, and your answers are kept confidential.</li>
+          <li>Each reference number can be used for one survey.</li>
+          <li>The survey opens once the office has marked your appointment as completed.</li>
+        </ul>
+      </div>
 
-        <form className="gate-form" onSubmit={submit} noValidate>
-          <label htmlFor="survey-ref">Reference number</label>
+      <form className="panel gate-form" onSubmit={submit} noValidate>
+        <h2>Start with your reference number</h2>
+        <div className="field">
+          <label className="field-label" htmlFor="survey-ref">Reference number</label>
           <input
             id="survey-ref"
-            type="text"
+            className="input gate-input"
             value={reference}
-            onChange={(e) => { setReference(e.target.value); setError(""); }}
-            placeholder="e.g. TOB-2026-0001"
+            onChange={(e) => { setReference(e.target.value); setError(''); }}
+            placeholder="TOB-2026-K7QX4M"
             autoComplete="off"
             autoCapitalize="characters"
+            spellCheck="false"
             maxLength={40}
             aria-invalid={Boolean(error)}
-            aria-describedby={error ? "survey-ref-error" : undefined}
+            aria-describedby={error ? 'survey-ref-error' : 'survey-ref-hint'}
           />
-          {error && <p id="survey-ref-error" className="gate-error" role="alert">{error}</p>}
-
-          <button type="submit" className="btn btn-primary" disabled={busy}>
-            {busy ? "Checking…" : "Continue"}
-          </button>
-          {onBack && (
-            <button type="button" className="btn btn-light" onClick={onBack} disabled={busy}>
-              Back to home
-            </button>
-          )}
-        </form>
-
-        <p className="confidential">
-          <strong>Walk-in visitor?</strong> Ask the Tourism Office staff for the walk-in reference number.
+          {error && <p id="survey-ref-error" className="error-text" role="alert">{error}</p>}
+        </div>
+        <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
+          {busy ? 'Checking…' : 'Start the survey'}
+        </button>
+        <p id="survey-ref-hint" className="hint">
+          Came in without an appointment? Ask the staff at the desk for the walk-in number.
         </p>
-      </div>
-    </Shell>
+      </form>
+    </div>
   );
 }

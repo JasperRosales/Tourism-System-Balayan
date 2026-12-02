@@ -1,0 +1,112 @@
+/* ---------- Form fields ---------- */
+.field {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.field-label {
+  font-weight: 700;
+}
+
+.field-label small,
+.optional {
+  color: var(--ink-faint);
+  font-weight: 400;
+}
+
+.input {
+  width: 100%;
+  min-height: 50px;
+  padding: 0.7rem 0.9rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--shell);
+  color: var(--ink);
+  font: inherit;
+  transition: border-color 0.15s;
+}
+
+.input:hover {
+  border-color: var(--ink-faint);
+}
+
+.input:focus-visible {
+  border-color: var(--bay);
+  border-radius: var(--r-md);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+textarea.input {
+  min-height: 120px;
+  resize: vertical;
+}
+
+select.input {
+  appearance: none;
+  padding-right: 2.6rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%2314252c' stroke-width='2'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+}
+
+.hint {
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+}
+
+.error-text {
+  color: var(--danger);
+  font-size: var(--step--1);
+  font-weight: 700;
+}
+
+/* ---------- Form layout (booking, changes, survey) ---------- */
+.form-block {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  margin: 0;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--shell);
+}
+
+.form-block legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin-bottom: 1rem;
+}
+
+.form-block h2,
+.review-group h2,
+.next-steps h2 {
+  font-size: var(--step-2);
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+@media (max-width: 720px) {
+  .two-col {
+    grid-template-columns: 1fr;
+  }
+
+  .form-actions .btn {
+    flex: 1 1 auto;
+  }
+}

@@ -1,0 +1,374 @@
+@import './stub.css';
+
+/* ---------- Hero ---------- */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-areas:
+    'copy photo'
+    'stub photo';
+  column-gap: clamp(2rem, 5vw, 4.5rem);
+  row-gap: 2rem;
+  padding-top: clamp(2.5rem, 6vw, 4.5rem);
+  align-items: start;
+}
+
+.hero-title {
+  font-size: var(--step-5);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  color: var(--bay-deep);
+}
+
+.hero-copy {
+  grid-area: copy;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 1.75rem;
+  padding-top: clamp(0.5rem, 3vw, 2.5rem);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.hero-photo {
+  grid-area: photo;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-self: stretch;
+  margin: 0;
+}
+
+/* Fills the height of the text column beside it */
+.hero-photo img {
+  width: 100%;
+  height: 100%;
+  min-height: 440px;
+  object-fit: cover;
+  object-position: 30% 50%;
+  border-radius: var(--r-xl);
+}
+
+.hero-photo figcaption,
+.place figcaption small {
+  margin-top: 0.6rem;
+  color: var(--ink-faint);
+  font-size: var(--step--1);
+}
+
+.hero-stub {
+  grid-area: stub;
+  align-self: end;
+  width: 100%;
+  max-width: 400px;
+}
+
+/* ---------- Section heads ---------- */
+.section-head {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 60ch;
+  margin-bottom: 2rem;
+}
+
+/* ---------- Services ---------- */
+.services {
+  padding-top: clamp(4rem, 9vw, 7rem);
+}
+
+.service-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 2px solid var(--ink);
+}
+
+.service-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.1fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.35rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.service-row h3 {
+  font-size: var(--step-1);
+}
+
+.service-hours,
+.service-next {
+  display: grid;
+  gap: 0.1rem;
+  font-weight: 700;
+}
+
+.service-hours .muted,
+.service-next .muted {
+  font-size: var(--step--1);
+  font-weight: 400;
+}
+
+.service-next .muted:first-child {
+  order: -1;
+}
+
+/* ---------- Places ---------- */
+.places {
+  padding-top: clamp(4rem, 9vw, 7rem);
+}
+
+.places-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  gap: clamp(1.25rem, 2.5vw, 2rem);
+}
+
+.place {
+  display: grid;
+  align-content: start;
+  gap: 0.9rem;
+  margin: 0;
+}
+
+.place img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: var(--r-lg);
+  background: var(--lagoon);
+}
+
+.place-feature {
+  grid-row: span 2;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.place-feature img {
+  height: 100%;
+  min-height: 360px;
+  aspect-ratio: auto;
+  border-radius: var(--r-xl);
+}
+
+.place figcaption {
+  display: grid;
+  gap: 0.3rem;
+  max-width: 52ch;
+}
+
+.place figcaption p {
+  color: var(--ink-soft);
+}
+
+/* ---------- Survey band ---------- */
+.survey-band {
+  margin-top: clamp(4rem, 9vw, 7rem);
+  padding: clamp(3rem, 7vw, 5rem) 0;
+  background: var(--bay);
+  color: var(--bay-ink);
+}
+
+.survey-band-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(2rem, 6vw, 5rem);
+}
+
+.survey-band-inner > div {
+  display: grid;
+  gap: 1.1rem;
+  max-width: 58ch;
+  justify-items: start;
+}
+
+.survey-band h2 {
+  color: var(--shell);
+}
+
+.qr-card {
+  display: grid;
+  justify-items: center;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 1.4rem 1.4rem 1.2rem;
+  border-radius: var(--r-lg);
+  background: var(--shell);
+  color: var(--ink);
+  text-align: center;
+  transform: rotate(-2deg);
+}
+
+.qr-card img,
+.qr-placeholder {
+  width: 220px;
+  height: 220px;
+}
+
+.qr-placeholder {
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-md);
+  background: var(--lagoon);
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+}
+
+.qr-card figcaption {
+  display: grid;
+  gap: 0.15rem;
+  font-weight: 700;
+}
+
+.qr-card figcaption a {
+  font-size: var(--step--1);
+  font-weight: 400;
+}
+
+/* ---------- About ---------- */
+.about {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: clamp(2rem, 6vw, 5rem);
+  padding-top: clamp(4rem, 9vw, 7rem);
+}
+
+.about-story {
+  display: grid;
+  gap: 1rem;
+  max-width: 62ch;
+}
+
+.about-story h2 {
+  margin-bottom: 0.4rem;
+}
+
+.about-pillars {
+  display: grid;
+  gap: 2rem;
+  align-content: start;
+}
+
+.about-pillars > div {
+  display: grid;
+  gap: 0.5rem;
+  padding-left: 1.25rem;
+  border-left: 4px solid var(--mango);
+}
+
+.about-pillars > div:last-child {
+  border-left-color: var(--bandera);
+}
+
+/* ---------- Contact ---------- */
+.contact {
+  padding-top: clamp(4rem, 9vw, 7rem);
+}
+
+.contact-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2rem;
+  margin: 2rem 0 0;
+  padding-top: 1.5rem;
+  border-top: 2px solid var(--ink);
+}
+
+.contact-list dt {
+  margin-bottom: 0.35rem;
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: 700;
+}
+
+.contact-list dd {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 980px) {
+  .service-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+
+  .service-row h3 {
+    grid-column: 1 / -1;
+  }
+
+  .contact-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .hero {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'copy' 'photo' 'stub';
+  }
+
+  .hero-stub {
+    max-width: none;
+  }
+
+  .hero-photo img {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+  }
+
+  .about {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .places-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .place-feature {
+    grid-row: auto;
+  }
+
+  .place-feature img {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+  }
+
+  .survey-band-inner {
+    grid-template-columns: 1fr;
+  }
+
+  .qr-card {
+    justify-self: center;
+  }
+}
+
+@media (max-width: 560px) {
+  .service-row {
+    grid-template-columns: 1fr;
+    gap: 0.6rem;
+  }
+
+  .service-row .btn {
+    justify-self: start;
+  }
+
+  .contact-list {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .hero-actions .btn {
+    flex: 1 1 100%;
+  }
+}

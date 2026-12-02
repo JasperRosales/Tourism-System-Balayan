@@ -1,0 +1,79 @@
+/* Claim stub: the paper-ticket shape used for the next opening, the booking summary
+   and the reference number. Half-circle notches mark the tear line. */
+.stub {
+  --notch: 13px;
+  --stub-bg: var(--shell);
+  position: relative;
+  display: grid;
+  border-radius: var(--r-lg);
+  background: var(--stub-bg);
+  box-shadow: var(--shadow-lift);
+  filter: drop-shadow(0 0 0.5px rgb(20 37 44 / 25%));
+}
+
+.stub-main,
+.stub-foot {
+  padding: 1.35rem 1.5rem;
+}
+
+.stub-foot {
+  position: relative;
+  border-top: 2px dashed var(--line-strong);
+}
+
+.stub-foot::before,
+.stub-foot::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--notch) * -1 - 1px);
+  width: calc(var(--notch) * 2);
+  height: calc(var(--notch) * 2);
+  border-radius: 50%;
+  background: var(--notch-bg, var(--paper));
+}
+
+.stub-foot::before {
+  left: calc(var(--notch) * -1);
+}
+
+.stub-foot::after {
+  right: calc(var(--notch) * -1);
+}
+
+.stub-label {
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+  font-weight: 700;
+}
+
+.stub-date {
+  margin-top: 0.2rem;
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.stub-time {
+  font-family: var(--font-display);
+  font-size: var(--step-4);
+  font-weight: 760;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.stub-service {
+  margin-top: 0.5rem;
+  color: var(--ink-soft);
+}
+
+.stub-ref {
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 1.2rem + 3vw, 3rem);
+  font-weight: 760;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}

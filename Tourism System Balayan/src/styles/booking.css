@@ -1,0 +1,259 @@
+@import './stub.css';
+
+.booking {
+  padding-top: clamp(2rem, 5vw, 3.5rem);
+}
+
+.booking-head {
+  display: grid;
+  gap: 0.8rem;
+  margin-bottom: 1.75rem;
+}
+
+/* ---------- Stepper (a real sequence, so it is numbered) ---------- */
+.stepper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  margin: 0 0 2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--ink-faint);
+  font-weight: 700;
+}
+
+.step-dot {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--line-strong);
+  border-radius: 50%;
+  font-size: var(--step--1);
+}
+
+.step.is-current {
+  color: var(--ink);
+}
+
+.step.is-current .step-dot {
+  border-color: var(--bay);
+  background: var(--bay);
+  color: var(--shell);
+}
+
+.step.is-done {
+  color: var(--ink-soft);
+}
+
+.step.is-done .step-dot {
+  border-color: var(--palm);
+  background: var(--palm);
+  color: var(--shell);
+}
+
+/* ---------- Layout ---------- */
+.booking-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  align-items: start;
+  gap: clamp(1.5rem, 4vw, 3rem);
+}
+
+.booking-main {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.booking-aside {
+  position: sticky;
+  top: calc(var(--header-h) + 1.25rem);
+}
+
+/* ---------- Visitor type tiles ---------- */
+.type-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.type-tile {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.3rem;
+  padding: 1rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--r-md);
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.type-tile:hover {
+  border-color: var(--ink-faint);
+}
+
+.type-tile input {
+  position: absolute;
+  opacity: 0;
+}
+
+.type-tile strong {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+}
+
+.type-tile span {
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+  line-height: 1.4;
+}
+
+.type-tile.is-picked {
+  border-color: var(--bay);
+  background: var(--lagoon);
+  box-shadow: inset 0 0 0 1px var(--bay);
+}
+
+.type-tile:has(input:focus-visible) {
+  box-shadow: var(--focus);
+}
+
+.service-schedule {
+  padding: 0.75rem 1rem;
+  border-radius: var(--r-md);
+  background: var(--lagoon);
+  color: var(--ink-soft);
+}
+
+/* ---------- Summary stub ---------- */
+.summary-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0.75rem 0 0;
+}
+
+.summary-list div {
+  display: grid;
+  gap: 0.05rem;
+}
+
+.summary-list dt {
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+}
+
+.summary-list dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* ---------- Review ---------- */
+.review-group {
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--shell);
+}
+
+.review-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.review-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 2rem;
+  margin: 0;
+}
+
+.review-list div:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.review-list dt {
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+}
+
+.review-list dd {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.next-steps {
+  display: grid;
+  gap: 1rem;
+}
+
+.next-steps ol {
+  display: grid;
+  gap: 0.9rem;
+  margin: 0;
+  padding-left: 1.3rem;
+}
+
+.next-steps li::marker {
+  color: var(--bay);
+  font-family: var(--font-display);
+  font-weight: 760;
+}
+
+.next-steps strong {
+  display: block;
+}
+
+/* ---------- Confirmation ---------- */
+.confirmation {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 640px;
+}
+
+.confirm-stub {
+  --stub-bg: var(--shell);
+}
+
+.confirm-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.9rem;
+}
+
+.confirmation .form-actions {
+  justify-content: flex-start;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1000px) {
+  .booking-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .booking-aside {
+    position: static;
+  }
+
+  .type-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .review-list {
+    grid-template-columns: 1fr;
+  }
+}

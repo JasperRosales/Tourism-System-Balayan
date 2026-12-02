@@ -1,4 +1,6 @@
-const BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
+import { DEFAULT_API_BASE } from './config.js';
+
+const BASE = import.meta.env.VITE_API_URL || DEFAULT_API_BASE;
 const KEY = 'tourism_admin_session';
 
 export const session = {

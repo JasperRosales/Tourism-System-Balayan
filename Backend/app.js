@@ -26,17 +26,37 @@ if (!process.env.JWT_SECRET) {
 const app = express();
 const port = process.env.PORT || 3001;
 
-// Pinapayagan ang lahat ng localhost / 127.0.0.1 port (5173, 5174, atbp.)
-// at ang mga naka-list sa CORS_ORIGIN.
+// Pinapayagan ang localhost, private LAN origins in development, at CORS_ORIGIN.
 const allowedOrigins = (process.env.CORS_ORIGIN || process.env.CLIENT_ORIGIN || '')
   .split(',')
   .map((value) => value.trim())
   .filter(Boolean);
 const localOrigin = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 
+function isPrivateLanOrigin(origin) {
+  let hostname;
+  try {
+    const url = new URL(origin);
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return false;
+    hostname = url.hostname;
+  } catch {
+    return false;
+  }
+
+  const octets = hostname.split('.');
+  if (octets.length !== 4 || octets.some((part) => !/^\d{1,3}$/.test(part) || Number(part) > 255)) {
+    return false;
+  }
+
+  const [first, second] = octets.map(Number);
+  return first === 10 || (first === 192 && second === 168) ||
+    (first === 172 && second >= 16 && second <= 31);
+}
+
 app.use(cors({
   origin(origin, callback) {
-    callback(null, !origin || allowedOrigins.includes(origin) || localOrigin.test(origin));
+    const isDevelopmentLan = process.env.NODE_ENV !== 'production' && isPrivateLanOrigin(origin || '');
+    callback(null, !origin || allowedOrigins.includes(origin) || localOrigin.test(origin) || isDevelopmentLan);
   },
 }));
 app.use(express.json());

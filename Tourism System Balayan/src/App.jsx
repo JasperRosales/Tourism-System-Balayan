@@ -4,7 +4,7 @@ import Review from './Components/Review.jsx';
 import Confirmation from './Components/Confirmation.jsx';
 import Track from './Components/Track.jsx';
 import Change from './Components/Change.jsx';
-import Home from './pages/home.jsx';
+import Home, { HomeNav } from './pages/home.jsx';
 import SurveyLanding from './Survey/SurveyLanding.jsx';
 import SurveyGate from './Survey/SurveyGate.jsx';
 import ResponsesPage from './Survey/ResponsesPage.jsx';
@@ -104,6 +104,15 @@ export default function App() {
     setView('home');
   };
 
+  const goHomeSection = (section) => (e) => {
+    e.preventDefault();
+    window.history.replaceState(null, '', `/#${section}`);
+    setView('home');
+    window.requestAnimationFrame(() => {
+      document.getElementById(section)?.scrollIntoView();
+    });
+  };
+
   // Open Survey.
   const goSurvey = (e) => {
     e?.preventDefault();
@@ -148,7 +157,7 @@ export default function App() {
       )}
 
       {/* NAVIGATION (nakatago kapag nasa loob na ng survey matapos ang reference number) */}
-      {view !== 'home' && !(view === 'survey' && activeSurveyToken) && (
+      {view !== 'home' && view !== 'book' && !(view === 'survey' && activeSurveyToken) && (
         <header className="topbar">
           <div
             className="brand"
@@ -207,6 +216,21 @@ export default function App() {
             </a>
           </nav>
         </header>
+      )}
+
+      {view === 'book' && (
+        <HomeNav
+          homePage={false}
+          onBook={goBook}
+          onTrack={() => goTrack()}
+          onHome={(e) => {
+            e.preventDefault();
+            goHome();
+          }}
+          onSurvey={goSurvey}
+          onAbout={goHomeSection('about')}
+          onContact={goHomeSection('contact')}
+        />
       )}
 
       {/* SURVEY: reference number muna, saka lang ang survey */}

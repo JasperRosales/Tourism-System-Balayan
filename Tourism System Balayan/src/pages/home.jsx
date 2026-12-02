@@ -3,30 +3,45 @@
 import '../style.css';
 import SurveyQRCard from '../Survey/SurveyQRCard.jsx';
 
+export function HomeNav({
+  onBook,
+  onTrack,
+  onHome,
+  onSurvey,
+  onAbout,
+  onContact,
+  homePage = true,
+}) {
+  const sectionHref = (section) => `${homePage ? '' : '/'}#${section}`;
+
+  return (
+    <header className="home-nav">
+      <div className="home-brand">
+        <img src="/balayanlogo.png" alt="Visit Balayan" />
+        <div>
+          <strong>Visit Balayan</strong>
+          <small>Tourism Office of Balayan</small>
+        </div>
+      </div>
+
+      <nav>
+        <a href={sectionHref('home')} onClick={homePage ? undefined : onHome}>Home</a>
+        <a href={sectionHref('survey')} onClick={homePage ? undefined : onSurvey}>Survey</a>
+        <a href={sectionHref('about')} onClick={homePage ? undefined : onAbout}>About</a>
+        <a href={sectionHref('contact')} onClick={homePage ? undefined : onContact}>Contact</a>
+        <button onClick={onTrack}>Track Appointment</button>
+        <button className="nav-book" onClick={onBook}>
+          Book Appointment
+        </button>
+      </nav>
+    </header>
+  );
+}
+
 export default function Home({ onBook, onTrack }) {
   return (
     <>
-      {/* NAVIGATION */}
-      <header className="home-nav">
-        <div className="home-brand">
-          <img src="/balayanlogo.png" alt="Visit Balayan" />
-          <div>
-            <strong>Visit Balayan</strong>
-            <small>Tourism Office of Balayan</small>
-          </div>
-        </div>
-
-        <nav>
-          <a href="#home">Home</a>
-          <a href="#survey">Survey</a>
-          <a href="#about">About</a>
-          <a href="#contact">Contact</a>
-          <button onClick={onTrack}>Track Appointment</button>
-          <button className="nav-book" onClick={onBook}>
-            Book Appointment
-          </button>
-        </nav>
-      </header>
+      <HomeNav onBook={onBook} onTrack={onTrack} />
 
       {/* HERO SECTION */}
       <section className="hero" id="home">

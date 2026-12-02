@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import mysql from 'mysql2/promise';
+import { dbSsl } from './Config/dbSsl.js';
 
 const DB = process.env.DB_NAME || 'visit_balayan';
 const STATUSES = ['Pending', 'Confirmed', 'Rescheduled', 'Declined', 'Cancelled', 'Completed', 'No-show'];
@@ -14,6 +15,7 @@ try {
     port: Number(process.env.DB_PORT) || 3306,
     user: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD ?? process.env.DB_PASS ?? '',
+    ssl: dbSsl(),
   });
 } catch (e) {
   console.error(`Cannot connect to MySQL (${e.code || e.message}). Start MySQL in XAMPP and check DB_USER / DB_PASSWORD in Backend/.env.`);
@@ -141,6 +143,14 @@ await q(`CREATE TABLE IF NOT EXISTS appointment_history (
   INDEX idx_history (appointment_id),
   FOREIGN KEY (appointment_id) REFERENCES appointments(id) ON DELETE CASCADE
 )`);
+{
+  // Lumang table na walang 'No-show': pumapalya ang history entry ng no-show (strict mode)
+  const historyStatus = (await columnMap(DB, 'appointment_history')).status;
+  if (historyStatus?.toLowerCase().startsWith('enum(') && STATUSES.some((s) => !historyStatus.includes(`'${s}'`))) {
+    await q(`ALTER TABLE appointment_history MODIFY status ENUM(${statusList}) NOT NULL`);
+    console.log('  ~ appointment_history.status now accepts all statuses');
+  }
+}
 
 // ---- admins ----
 await q(`CREATE TABLE IF NOT EXISTS admins (

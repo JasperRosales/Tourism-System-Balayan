@@ -1,11 +1,29 @@
 const API = import.meta.env.VITE_API_URL || '/api';
 
 async function request(path, options) {
-  const res = await fetch(`${API}${path}`, options);
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw Object.assign(new Error(data.error || 'Request failed'), { errors: data.errors });
+  let res;
+  try {
+    res = await fetch(`${API}${path}`, options);
+  } catch {
+    throw new Error("We couldn't reach the server. Please check your connection and try again.");
+  }
+
+  let data = null;
+  try {
+    data = await res.json();
+  } catch {
+    // hindi JSON ang sagot
+  }
+
+  if (!res.ok) {
+    throw Object.assign(new Error(data?.error || data?.message || 'Request failed'), { errors: data?.errors });
+  }
+  if (data === null) {
+    throw new Error('The server sent an unexpected response. Please try again later.');
+  }
   return data;
 }
+
 // [Breakdown 1.1.1] Implement appointment request submission
 // Frontend: load services for the form
 export const getServices = () => request('/services');

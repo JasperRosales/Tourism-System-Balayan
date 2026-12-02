@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   CLIENT_TYPES, SEX, CC1, CC2, CC3, SCALE, SQD, EMPTY_FORM,
 } from "./surveyData.js";
 import { API_BASE } from "./api.js";
+import { getServices } from "../api.js";
 
 // 2.2.1 Implement survey form and response submission (Frontend)
 
@@ -37,7 +38,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 function validate(form, ratings) {
   const e = {};
   if (!form.clientType) e.clientType = "Please select your client type.";
-  if (!form.service.trim()) e.service = "Please enter the service you availed.";
+  if (!form.service.trim()) e.service = "Please select the service you availed.";
   else if (form.service.trim().length > 150) e.service = "Service availed is too long (max 150 characters).";
 
   if (form.date && form.date > today()) e.date = "The date cannot be in the future.";
@@ -69,6 +70,18 @@ export default function SurveyForm({ token = "", initial = {}, hideHero = false,
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [services, setServices] = useState([]);
+  const [servicesLoading, setServicesLoading] = useState(true);
+  const [servicesError, setServicesError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    getServices()
+      .then((list) => { if (active) setServices(list); })
+      .catch(() => { if (active) setServicesError("Could not load services. Please refresh and try again."); })
+      .finally(() => { if (active) setServicesLoading(false); });
+    return () => { active = false; };
+  }, []);
 
   const clearError = (key) => setErrors((er) => (er[key] ? { ...er, [key]: undefined } : er));
 
@@ -254,13 +267,24 @@ export default function SurveyForm({ token = "", initial = {}, hideHero = false,
               </div>
               <div className="field" data-invalid={!!errors.service}>
                 <label className="label" htmlFor="service">Service availed <span className="req">*</span></label>
-                <input
+                <select
                   id="service"
                   className="input"
-                  placeholder="Enter the service you availed"
                   value={form.service}
                   onChange={(e) => set("service", e.target.value)}
-                />
+                  disabled={servicesLoading || (!!servicesError && !form.service)}
+                >
+                  <option value="">
+                    {servicesLoading ? "Loading services..." : servicesError ? "Services unavailable" : "Select a service"}
+                  </option>
+                  {form.service && !services.some((service) => service.name === form.service) && (
+                    <option value={form.service}>{form.service}</option>
+                  )}
+                  {services.map((service) => (
+                    <option key={service.id} value={service.name}>{service.name}</option>
+                  ))}
+                </select>
+                {servicesError && <p className="field-error" role="alert">{servicesError}</p>}
                 <FieldError message={errors.service} />
               </div>
             </div>

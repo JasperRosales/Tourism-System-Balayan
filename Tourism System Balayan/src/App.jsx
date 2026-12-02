@@ -5,8 +5,8 @@ import Confirmation from './Components/Confirmation.jsx';
 import Track from './Components/Track.jsx';
 import Change from './Components/Change.jsx';
 import Home from './pages/home.jsx';
-import SurveyForm from './Survey/SurveyForm.jsx';
 import SurveyLanding from './Survey/SurveyLanding.jsx';
+import SurveyGate from './Survey/SurveyGate.jsx';
 import ResponsesPage from './Survey/ResponsesPage.jsx';
 import './Survey/survey.css';
 
@@ -60,6 +60,10 @@ export default function App() {
 
   // 2.1.2: token galing sa QR link (/survey?token=...)
   const surveyToken = new URLSearchParams(window.location.search).get('token');
+
+  // Token na nakuha matapos ilagay ang reference number (Completed appointment o walk-in)
+  const [gateToken, setGateToken] = useState('');
+  const activeSurveyToken = surveyToken || gateToken;
 
   const [step, setStep] = useState(1);
   const [form, setForm] = useState(empty);
@@ -140,7 +144,7 @@ export default function App() {
       )}
 
       {/* NAVIGATION (nakatago sa QR survey page dahil may sarili itong header) */}
-      {view !== 'home' && !(view === 'survey' && surveyToken) && (
+      {view !== 'home' && !(view === 'survey' && activeSurveyToken) && (
         <header className="topbar">
           <div
             className="brand"
@@ -204,9 +208,9 @@ export default function App() {
       {/* SURVEY */}
       {view === 'survey' && (
         <div className="csm-page">
-          {surveyToken
-            ? <SurveyLanding token={surveyToken} />
-            : <SurveyForm onBack={goHome} />}
+          {activeSurveyToken
+            ? <SurveyLanding token={activeSurveyToken} />
+            : <SurveyGate onVerified={setGateToken} onBack={goHome} />}
         </div>
       )}
 

@@ -88,6 +88,7 @@ export default function Services({ accessToken }) {
   const nameInputRef = useRef(null);
 
   const [blockedServiceId, setBlockedServiceId] = useState('');
+  const [blockedFilterId, setBlockedFilterId] = useState('');
   const [blockedDate, setBlockedDate] = useState('');
   const [blockedLabel, setBlockedLabel] = useState('');
   const [addingBlocked, setAddingBlocked] = useState(false);
@@ -104,9 +105,19 @@ const [deletingBlocked, setDeletingBlocked] = useState(false);
     setServices((Array.isArray(data) ? data : []).map(normalizeService));
   }
 
-  async function loadBlockedDates(serviceId = blockedServiceId) {
+  async function loadBlockedDates(serviceId = blockedFilterId) {
     const data = await getBlockedDates(serviceId, accessToken);
     setBlockedDates(Array.isArray(data) ? data : []);
+  }
+
+  // "Filter by Service" sa listahan ng blocked dates (hiwalay sa service ng add form)
+  async function handleBlockedFilter(serviceId) {
+    setBlockedFilterId(serviceId);
+    try {
+      await loadBlockedDates(serviceId);
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
   }
 
   async function loadPage() {
@@ -674,7 +685,7 @@ async function executeDeleteBlockedDate() {
           <label className="services-field">
             Filter by Service
             <select
-              value={blockedServiceId}
+              value={blockedFilterId}
               onChange={(e) => handleBlockedFilter(e.target.value)}
             >
               <option value="">All Services</option>

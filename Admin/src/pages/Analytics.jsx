@@ -3,6 +3,8 @@ import { getAppointmentSummary } from '../api.js';
 import AppointmentSummary from '../components/AppointmentSummary.jsx';
 import TrendsSection from '../components/TrendsSection.jsx';
 import SurveySummary from '../components/SurveySummary.jsx';
+import SurveyCharts from '../components/SurveyCharts.jsx';
+import SurveySuggestions from '../components/SurveySuggestions.jsx';
 import '../analytics.css';
 
 const PERIODS = [
@@ -152,7 +154,9 @@ export default function Analytics() {
       )}
       
       <TrendsSection />
-      <SurveySummary />   
+      <SurveySummary />
+      <SurveyCharts />
+      <SurveySuggestions />
     </div>
   );
 }

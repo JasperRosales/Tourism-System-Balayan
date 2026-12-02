@@ -26,12 +26,16 @@ export default function Track({ initialRef, flash, onChange }) {
   // [Breakdown 1.1.3] Implement appointment status tracking, rescheduling, and cancellation
   // Frontend: look up the appointment and show errors for invalid or unknown reference numbers
   const find = async (ref) => {
-    if (!ref.trim()) { setAppt(null); return setError('Enter your reference number.'); }
-    setLoading(true); setError('');
-    try { setAppt(await getAppointment(ref)); }
-    catch (e) { setAppt(null); setError(e.message); }
-    finally { setLoading(false); }
-  };
+  if (!ref.trim()) { setAppt(null); return setError('Enter your reference number.'); }
+  setLoading(true); setError('');
+  try {
+    const data = await getAppointment(ref);
+    if (!data || !data.reference) throw new Error('We could not load that appointment. Please try again.');
+    setAppt({ ...data, history: data.history || [] });
+  }
+  catch (e) { setAppt(null); setError(e.message); }
+  finally { setLoading(false); }
+};
 
   useEffect(() => { if (initialRef) find(initialRef); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 

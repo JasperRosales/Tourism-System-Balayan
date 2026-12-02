@@ -29,8 +29,11 @@ export async function verifySurveyReference(reference) {
     throw Object.assign(new Error("We couldn't reach the server. Please check your connection and try again."), { reason: "network" });
   }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
+    if (!res.ok) {
     throw Object.assign(new Error(data.message || "Something went wrong. Please try again."), { reason: data.reason || "invalid" });
+  }
+  if (!data.token) {
+    throw Object.assign(new Error("We couldn't verify your reference number. Please try again."), { reason: "error" });
   }
   return data;
 }
